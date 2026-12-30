@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   use: { channel: 'chrome', headless: true },
   webServer: [
-    { command: 'npm run dev', url: dev },
+    { command: 'npm run dev', url: dev, reuseExistingServer: process.env.LAST_MILE_REUSE_DEV === '1' },
     { command: 'npm run preview', url: preview },
   ],
   projects: [

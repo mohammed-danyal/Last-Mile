@@ -1,21 +1,42 @@
 import { useState, useMemo } from 'react'
-import { defaults } from '../domain/journeys'
-import { usePlan } from './usePlan'
+import { defaults, feasible, search, type Options } from '../domain/journeys'
 import { displayTime, rowsFor, type RunSheet } from '../domain/runSheet'
+import { finish } from '../domain/agenda'
+import { usePlan } from './usePlan'
+import { Timeline } from './Timeline'
+import { StationMap } from './StationMap'
+import { Editor, Settings } from './Editor'
+import { Journey } from './Journey'
 
 const calendar = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
 })
 
-export function RunSheetView({ sheet }: { sheet: RunSheet }) {
-  const [use24Hour, setUse24Hour] = useState(false)
+export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
+  const [sheet,setSheet] = useState(sample)
+  const [options,setOptions] = useState<Options>(defaults)
+  const [clock,setClock] = useState(false)
+  const [dialog,setDialog] = useState('')
+  const [sort,setSort] = useState(false)
+  const [list,setList] = useState(false)
+  const [compare,setCompare] = useState(false)
+  const [preview,setPreview] = useState<number>()
+  const [selected,setSelected] = useState('place-SB-0189')
+  const input = useMemo(()=>({sheet,options}),[sheet,options])
+  const {plan,error,data} = usePlan(input)
+  const query = useMemo(()=>data && search(data,options),[data,options])
+  const time = (minutes:number)=>displayTime(minutes,clock)
+  const active = compare && plan ? plan.proposed : sheet
+  const release = preview ?? finish(active)
+  const report = plan && query?.(release)
+  const before = plan?.before
+  const after = plan?.after
+  const current = report?.results.find(r=>r.station.id===selected) ?? report?.results[0]
+  const gains = report?.results.filter((o,i)=>feasible(o)&&!feasible(before!.results[i]!))??[]
+  const lost = report?.results.filter((o,i)=>!feasible(o)&&feasible(before!.results[i]!))??[]
   const rows = rowsFor(sheet)
-  const input = useMemo(()=>({sheet, options:defaults}),[sheet])
-  const {plan,error} = usePlan(input)
-  const required = rows.filter(row => row.required).at(-1)
-  const last = rows.at(-1)
-  const time = (minutes: number) => displayTime(minutes, use24Hour)
-
+  const close = ()=>setDialog('')
+  function showPlan(on:boolean) { setCompare(on);setPreview(undefined) }
   return <>
     <header>
       <div className="masthead">
@@ -24,45 +45,114 @@ export function RunSheetView({ sheet }: { sheet: RunSheet }) {
             <path d="M5 22h9L26 6h9" fill="none" stroke="currentColor" strokeWidth="4" />
             <circle cx="5" cy="22" r="5" fill="currentColor" />
             <circle cx="35" cy="6" r="5" fill="#f5bf62" />
-          </svg>
-          Last Mile
+          </svg> Last Mile
         </div>
-        <span>{sheet.city} / {sheet.hub}</span>
+        <span className="location">{sheet.city} / {sheet.hub}</span>
+        <button className="toggle" aria-pressed={clock} onClick={()=>setClock(!clock)}>24-hour clock</button>
       </div>
     </header>
     <main>
-      <div className="context">
-        <span className="label">Example event</span>
-        <time dateTime={sheet.serviceDate}>{calendar.format(new Date(sheet.serviceDate))}</time>
+      <div className="bar title">
+        <div>
+          <div className="context">
+            <span className="label">Example event</span>
+            <time dateTime={sheet.serviceDate}>{calendar.format(new Date(sheet.serviceDate))}</time>
+          </div>
+          <small className="basis">Published timetable · Illustrative rider groups · {sheet.hub}, Boston</small>
+          <h1>{sheet.event}</h1>
+        </div>
+        <div className="actions">
+          <button disabled={!data} onClick={()=>setDialog('settings')}>Journey settings</button>
+          <button className="primary" disabled={!plan} onClick={()=>showPlan(!compare)}>
+            {compare?'Back to original':'Compare agendas'}
+          </button>
+        </div>
       </div>
-      <h1>{sheet.event}</h1>
-      <div className="tools">
-        <h2>Run sheet <span>· {sheet.city} time</span></h2>
-        <button type="button" aria-pressed={use24Hour} onClick={() => setUse24Hour(!use24Hour)}>
-          24-hour clock
-        </button>
+      {error&&<p role="alert">{error}</p>}
+      <div className="desk">
+        <div className="left">
+          <section className="sheet">
+            <div className="bar"><h2>Run sheet <span>· Boston time</span></h2>
+              <button onClick={()=>setDialog('edit')}>Edit agenda</button>
+            </div>
+            <table aria-label="Program in scheduled order">
+              <thead><tr><th>Start</th><th>Activity</th><th>Length</th></tr></thead>
+              <tbody>
+                {rows.map(row => <tr key={row.id}>
+                  <td>{time(row.start)}</td>
+                  <th scope="row">{row.title} {!row.required && <small>Optional</small>}</th>
+                  <td>{row.durationMin} min</td>
+                </tr>)}
+              </tbody>
+            </table>
+            <dl>
+              <div><dt>Required program ends</dt><dd>{time(finish(sheet))}</dd></div>
+              <div><dt>Venue closes</dt><dd>{time(rows.at(-1)!.end)}</dd></div>
+            </dl>
+          </section>
+          <section className="change">
+            <span className="label">Schedule comparison</span>
+            <p role="status" className="score">{error?'Unavailable':plan&&before&&after?
+              `${before.fits}/${before.known} → ${after.fits}/${after.known}`:'Checking…'}</p>
+            {plan&&<><p>{plan.changed?
+              `End required activities at ${time(finish(plan.proposed))}. Keep every activity and the same booking.`:
+              !before?.known?'No known destinations.':sheet.activities.every(a=>a.required)?
+                'All activities are required. Reordering cannot change the finish.':
+                'No legal order improves on this agenda, including the ten-minute stress test.'}</p>
+              <small>{plan.examined} valid {plan.examined===1?'order':'orders'} · Equal weight per station</small>
+            </>}
+          </section>
+          {compare&&plan&&<section className="compare">
+            <h2>Agenda comparison</h2>
+            <Timeline title="Original" sheet={sheet} clock={clock}/>
+            <Timeline title="Proposed" sheet={plan.proposed} clock={clock}/>
+            <p>{plan.pairs} reversed activity {plan.pairs===1?'pair':'pairs'}. Anyone leaving after the required program may miss optional activities.</p>
+          </section>}
+          <details className="source">
+            <summary>About this example and its sources</summary>
+            <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
+            <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
+              Independent planning estimate. <a href="https://www.mass.gov/doc/developers-license-agreement-11132009/download">Data terms</a> · <a href="https://www.mbta.com/trip-planner">Check your trip</a>.</p>
+          </details>
+        </div>
+        <div className="right">
+          {report&&data&&current&&<section aria-label="Station coverage">
+            <div className="bar station-header">
+              <div><h2>{preview!==undefined?'Preview':compare?'Proposed':'Original'} · {report.fits} of {report.known} destinations</h2>
+                <p>Arrive by {time(options.cutoff)} · {options.access} min to board · +{options.extra} min transfer</p>
+              </div>
+              <div className="switch">
+                <button aria-pressed={!list} onClick={()=>setList(false)}>Map</button>
+                <button aria-pressed={list} onClick={()=>setList(true)}>List</button>
+              </div>
+            </div>
+            <div className="slider">
+              <div className="bar">
+                <label htmlFor="release">Explore release time · <b>{time(release)}</b></label>
+                {preview!==undefined&&<button onClick={()=>setPreview(undefined)}>Return to agenda</button>}
+              </div>
+              <input id="release" type="range" min={1020} max={1380} value={release} aria-valuetext={time(release)} onChange={e=>setPreview(+e.target.value)}/>
+              <div className="bar"><small>{time(1020)}</small><small>{time(1380)}</small></div>
+            </div>
+            {list?<><button className="sort" onClick={()=>setSort(!sort)}>{sort?'Sort by station':'Sort by result'}</button>
+            <div className="destinations">
+              {report.results.map((r,i)=>({r,i})).sort((a,b)=>(sort?a.r.state.localeCompare(b.r.state):0)||a.r.station.name.localeCompare(b.r.station.name)).map(({r,i})=><button key={r.station.id} aria-pressed={r===current} onClick={()=>setSelected(r.station.id)}>
+                <b>{r.station.name}</b>
+                <span>{compare?'Original '+before!.results[i]!.state+' → ':''}{r.state}</span>
+              </button>)}
+            </div></>:<StationMap data={data} report={report} selected={current.station.id} pick={setSelected} gained={gains.map(r=>r.station.id)}/>}
+            <div className="scope">Ruggles · Direct Orange, Needham, Franklin and Providence/Stoughton service, plus one Orange → Red change at Downtown Crossing. Tight trips fail with a five-minute delay. {report.unknown} unknown.</div>
+            {(compare||preview!==undefined)&&<div className="diff" aria-live="polite">
+              <p><b>Gained</b> {gains.map(o=>o.station.name).join(', ')||'None'}</p>
+              <p><b>Lost</b> {lost.map(o=>o.station.name).join(', ')||'None'}</p>
+              <p><b>Still outside cutoff</b> {report.results.filter(o=>!feasible(o)&&o.state!=='Unknown').map(o=>o.station.name).join(', ')||'None'}</p>
+            </div>}
+            <Journey deadline={options.cutoff} result={current} ready={report.ready} clock={clock}/>
+          </section>}
+        </div>
       </div>
-      <table aria-label="Program in scheduled order">
-        <thead><tr><th>Start</th><th>Activity</th><th>Length</th></tr></thead>
-        <tbody>
-          {rows.map(row => <tr key={row.id}>
-            <td>{time(row.start)}</td>
-            <th scope="row">{row.title} {!row.required && <small>Optional</small>}</th>
-            <td>{row.durationMin} min</td>
-          </tr>)}
-        </tbody>
-      </table>
-      <dl>
-        <div><dt>Required program ends</dt><dd>{required ? time(required.end) : '—'}</dd></div>
-        <div><dt>Venue closes</dt><dd>{last ? time(last.end) : '—'}</dd></div>
-      </dl>
-      <p role="status">{error || (plan ? `Reachable by 10:15 PM · ${plan.before.fits}/${plan.before.known} destinations in this order · ${plan.after.fits}/${plan.after.known} with awards before networking` : 'Checking schedule…')}</p>
-      <details>
-        <summary>About this example and its sources</summary>
-        <p>This illustrative agenda uses {sheet.hub} as its departure hub with ten minutes to board. Coverage refers to selected rail stations.</p>
-        <p>Boston research uses schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
-          Last Mile is an independent student project.</p>
-      </details>
     </main>
+    {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>{setSheet(s);showPlan(false);close()}}/>}
+    {dialog==='settings'&&data&&<Settings data={data} options={options} close={close} save={o=>{setOptions(o);setPreview(undefined);close()}}/>}
   </>
 }
