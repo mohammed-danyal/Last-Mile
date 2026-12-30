@@ -17,9 +17,9 @@ export function Overrun({ cases, selected, choose }: {
       {cases.map(c => <button key={c.delay} aria-pressed={selected === c}
         aria-label={`Simulate +${c.delay} min, original ${c.before.fits} of ${c.before.known}, proposed ${c.after.fits} of ${c.after.known}`}
         onClick={() => choose(c.delay)}>
-        <b>+{c.delay}</b>
-        <span>{c.before.fits}/{c.before.known}</span>
-        <span>{c.after.fits}/{c.after.known}</span>
+        <b>+{c.delay}<span className="compact"> min</span></b>
+        <span><span className="compact">Original </span>{c.before.fits}/{c.before.known}</span>
+        <span><span className="compact">Proposed </span>{c.after.fits}/{c.after.known}</span>
       </button>)}
     </div>
     <div aria-live="polite">

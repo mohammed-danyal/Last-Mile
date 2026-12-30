@@ -104,3 +104,11 @@ Dec 30 · Confirmed GitHub main at 0e59e0a8d9c2ecd4beedddc1a444924bd104acfe. Cod
 Ran `python -B -X utf8 tools/gtfs/verify_journeys.py`, `python -B -m unittest discover -s tests/python -v` and `npm.cmd test`. All returned 0. The sheet passed 20/20 cases, covering 36 observations and referencing a ledger of 45 distinct legs including extra checks. All source record pairs resolved. No false positives, false negatives or unknowns. The engine matched 9/16, 13/16 and 12/16 at +10. The Quincy Center trip ID difference is an equal-arrival tie. The later Orange train preserves six more minutes at Ruggles and still clears the connection by 156 seconds. All six Python and 36 unit tests passed.
 
 Review was Codex-assisted. Approximate calls remain labeled. This gate checks published timetable decisions only. No independent human review, trip observation or fresh UI test is claimed.
+
+## Phase 7c · Browser performance and keyboard access
+
+Dec 30 · Verified origin/main at 61fc2897d298eab8d933d9b6b61db6e40cb18497. Codex probed the built entry point and fixed keyboard focus lost after modal or temporary controls disappeared. The delay comparison overflowed narrow screens with enlarged text. It now switches to labeled rows, and small dialogs give time inputs a full row. Added regression tests and a reproducible [measurement report](../evidence/browser-review.md).
+
+`npm.cmd run build` and `node tools/measure.mjs` passed. On the i5-1035G1 Windows laptop in local Chrome 159, p95 after loading was 30.0 ms for 60 map previews, 29.9 ms for 60 list previews and 121.1 ms for 30 eight-block searches. The 4× page CPU simulation returned 93.5, 80.9 and 284.7 ms respectively. Four slowed previews exceeded 100 ms. The slowest of ten fresh-context loads took 2,724.3 ms.
+
+Ran `python -B -m unittest discover -s tests/python -v` and `$env:LAST_MILE_REUSE_DEV='1'; npm.cmd run check`. Both exited 0. Python 6/6, Vitest 36/36, type check and production build passed. Chrome passed 24 tests in 57.8 s. The two production-only cache checks skipped on dev and passed in preview. Exercised focus return, keyboard navigation with the map hidden, reduced motion, rapid input, out-of-order replies and 100%/200% text at 320, 375 and 1024 px. Desktop emulation provides no physical-device, screen-reader or conformance certification.

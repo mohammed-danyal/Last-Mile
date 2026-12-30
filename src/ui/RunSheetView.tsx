@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { defaults, feasible, search, type Options } from '../domain/journeys'
 import { displayTime, rowsFor, type RunSheet } from '../domain/runSheet'
 import { finish } from '../domain/agenda'
@@ -18,6 +18,8 @@ const calendar = new Intl.DateTimeFormat('en-US', {
 })
 
 export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
+  const sheetHeading = useRef<HTMLHeadingElement>(null)
+  const slider = useRef<HTMLInputElement>(null)
   const [sheet,setSheet] = useState(sample)
   const [previous,setPrevious] = useState<RunSheet>()
   const [options,setOptions] = useState<Options>(defaults)
@@ -104,7 +106,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
       <div className="desk">
         <div className="left">
           <section className="sheet">
-            <div className="bar"><h2>Run sheet <span>· Boston time</span></h2>
+            <div className="bar"><h2 tabIndex={-1} ref={sheetHeading}>Run sheet <span>· Boston time</span></h2>
               <button onClick={()=>setDialog('edit')}>Edit agenda</button>
             </div>
             <table aria-label="Program in scheduled order">
@@ -134,7 +136,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
               <small>{plan.examined} valid {plan.examined===1?'order':'orders'} · Equal weight per station</small>
             </>}
             {previous&&<div className="actions">
-              <button onClick={()=>replaceSheet(previous)}>Undo applied agenda</button>
+              <button onClick={()=>{replaceSheet(previous);sheetHeading.current?.focus()}}>Undo applied agenda</button>
             </div>}
             {canCopy&&!compare&&<CopySheet key={String(clock)} text={runSheetText(sheet,options,clock,0)}/>}
           </section>
@@ -145,7 +147,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             <Timeline title="Proposed" sheet={plan.proposed} clock={clock}/>
             <p>{plan.pairs} reversed activity {plan.pairs===1?'pair':'pairs'}. Anyone leaving after the required program may miss optional activities.</p>
             {preview!==undefined&&<p>Return to the agenda to apply or copy the proposed times.</p>}
-            {ready&&plan.changed&&<button className="primary" onClick={()=>replaceSheet(plan.proposed,sheet)}>Apply proposed agenda</button>}
+            {ready&&plan.changed&&<button className="primary" onClick={()=>{replaceSheet(plan.proposed,sheet);sheetHeading.current?.focus()}}>Apply proposed agenda</button>}
             {canCopy&&<CopySheet key={delay+String(clock)} text={runSheetText(plan.proposed,options,clock,delay)}/>}
           </section>}
           <details className="source">
@@ -170,9 +172,9 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             <div className="slider">
               <div className="bar">
                 <label htmlFor="release">Explore release time · <b>{time(release)}</b></label>
-                {preview!==undefined&&<button onClick={()=>setPreview(undefined)}>Return to agenda</button>}
+                {preview!==undefined&&<button onClick={()=>{setPreview(undefined);slider.current?.focus()}}>Return to agenda</button>}
               </div>
-              <input id="release" type="range" min={1020} max={sliderEnd} value={release} aria-valuetext={time(release)} onChange={e=>setPreview(+e.target.value)}/>
+              <input ref={slider} id="release" type="range" min={1020} max={sliderEnd} value={release} aria-valuetext={time(release)} onChange={e=>setPreview(+e.target.value)}/>
               <div className="bar"><small>{time(1020)}</small><small>{time(sliderEnd)}</small></div>
             </div>
             {list?<><button className="sort" onClick={()=>setSort(!sort)}>{sort?'Sort by station':'Sort by result'}</button>

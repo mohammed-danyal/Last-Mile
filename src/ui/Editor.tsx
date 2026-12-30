@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { validate } from '../domain/agenda'
 import { displayTime, rowsFor, type RunSheet, type Activity } from '../domain/runSheet'
 import { destinations, type Timetable, type Options } from '../domain/journeys'
@@ -8,7 +8,8 @@ function Dialog({ title, close, children, save, error }: Close & {
   title:string, children:React.ReactNode, save:()=>void, error:string
 }) {
   const modal = useRef<HTMLDialogElement>(null)
-  useEffect(()=>{
+  // Close before React removes the node so the browser can restore focus.
+  useLayoutEffect(()=>{
     const el = modal.current!
     el.showModal()
     return ()=>el.close()
