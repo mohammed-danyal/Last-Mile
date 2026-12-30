@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "sourceHash": "a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde",
+  "sourceUrl": "https://cdn.mbta.com/MBTA_GTFS.zip",
+  "downloaded": "2026-12-30",
+  "version": "Winter 2027, 2026-12-28T20:58:54+00:00, version D",
+  "date": "2027-01-13",
+  "timezone": "America/New_York",
+  "routes": [
+    "CR-Franklin",
+    "CR-Needham",
+    "CR-Providence",
+    "Orange",
+    "Red"
+  ],
+  "counts": {
+    "services": 20,
+    "trips": 16681,
+    "pilotTrips": 1083,
+    "rides": 881
+  },
+  "coverage": "Ruggles direct rail and Orange to Red at Downtown Crossing",
+  "credit": "Schedule data provided by MassDOT \u00b7 MBTA Winter 2027 D",
+  "dataHash": "1eb3e18dcec04330f231a450b182bbf05037095effb76d0e6ecffbf8d9674306",
+  "gzipBytes": 21570
+}
