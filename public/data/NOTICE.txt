@@ -1,0 +1,8 @@
+Last Mile • Wednesday, January 13, 2027 • America/New_York
+Schedule data provided by MassDOT. Source: MBTA Winter 2027 D.
+https://cdn.mbta.com/MBTA_GTFS.zip
+https://github.com/mbta/gtfs-documentation/blob/master/developers-license-agreement.pdf
+
+This independently prepared subset covers selected scheduled rail journeys
+from Ruggles. It omits other services. Times may be approximate or change.
+No agency endorsement or guarantee. Data rights remain with the provider.
