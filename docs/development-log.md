@@ -96,3 +96,11 @@ Dec 30 · Codex verified origin/main at 05f3e5f7fb53b49f59ed607ecf14e33f6c472c8e
 - A separate 1280 px Chrome walkthrough started both servers from the fresh clone via Vite's API, using preview 4173 and alternate dev port 5174. Both showed 9/16 → 13/16, four gains and no losses. At +10 both showed 8/16 → 12/16 and Ruggles ready at 9:10 PM, two minutes after train 6329. Returning to +0 showed Braintree's 204 s minimum and 276 s spare. Apply retained 9:20 PM venue close with 8:50 PM required finish. Undo restored the reference comparison. Reset was exercised.
 
 This checks a local illustrative timetable decision. No deployment, independent user validation, attendance outcome, physical mobile testing or cross-browser claim.
+
+## Phase 7b · Cross-check 20 journey cases against the frozen feed
+
+Dec 30 · Confirmed GitHub main at 0e59e0a8d9c2ecd4beedddc1a444924bd104acfe. Codex wrote an independent CSV enumerator and reviewed the [20-case sheet and source rows](../evidence/journey-review.md). It reads the checksum-pinned ZIP directly, computes eligible paths without the application importer and compares them to the TypeScript engine. No application code or original research changed.
+
+Ran `python -B -X utf8 tools/gtfs/verify_journeys.py`, `python -B -m unittest discover -s tests/python -v` and `npm.cmd test`. All returned 0. The sheet passed 20/20 cases, covering 36 observations and referencing a ledger of 45 distinct legs including extra checks. All source record pairs resolved. No false positives, false negatives or unknowns. The engine matched 9/16, 13/16 and 12/16 at +10. The Quincy Center trip ID difference is an equal-arrival tie. The later Orange train preserves six more minutes at Ruggles and still clears the connection by 156 seconds. All six Python and 36 unit tests passed.
+
+Review was Codex-assisted. Approximate calls remain labeled. This gate checks published timetable decisions only. No independent human review, trip observation or fresh UI test is claimed.
