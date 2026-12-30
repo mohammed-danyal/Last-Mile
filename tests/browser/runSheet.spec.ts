@@ -11,6 +11,7 @@ test('the run sheet works on first load with only local resources', async ({ pag
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wednesday project showcase')
   await expect(page.getByText('January 13, 2027')).toBeVisible()
+  await expect(page.getByRole('status')).toContainText(/9\/16.*13\/16/)
   await expect(page.getByRole('row')).toHaveCount(6)
   await expect(page.getByRole('row', { name: /8:40 PM Networking Optional 30 min/ })).toBeVisible()
   await expect(page.getByText('9:20 PM', { exact: true })).toHaveCount(2)

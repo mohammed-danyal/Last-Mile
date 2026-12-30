@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { defaults } from '../domain/journeys'
+import { usePlan } from './usePlan'
 import { displayTime, rowsFor, type RunSheet } from '../domain/runSheet'
 
 const calendar = new Intl.DateTimeFormat('en-US', {
@@ -8,6 +10,8 @@ const calendar = new Intl.DateTimeFormat('en-US', {
 export function RunSheetView({ sheet }: { sheet: RunSheet }) {
   const [use24Hour, setUse24Hour] = useState(false)
   const rows = rowsFor(sheet)
+  const input = useMemo(()=>({sheet, options:defaults}),[sheet])
+  const {plan,error} = usePlan(input)
   const required = rows.filter(row => row.required).at(-1)
   const last = rows.at(-1)
   const time = (minutes: number) => displayTime(minutes, use24Hour)
@@ -52,10 +56,10 @@ export function RunSheetView({ sheet }: { sheet: RunSheet }) {
         <div><dt>Required program ends</dt><dd>{required ? time(required.end) : '—'}</dd></div>
         <div><dt>Venue closes</dt><dd>{last ? time(last.end) : '—'}</dd></div>
       </dl>
+      <p role="status">{error || (plan ? `Reachable by 10:15 PM · ${plan.before.fits}/${plan.before.known} destinations in this order · ${plan.after.fits}/${plan.after.known} with awards before networking` : 'Checking schedule…')}</p>
       <details>
         <summary>About this example and its sources</summary>
-        <p>This illustrative agenda uses {sheet.hub} as its departure hub. This preview only
-          displays event times. It does not check trains or calculate trips.</p>
+        <p>This illustrative agenda uses {sheet.hub} as its departure hub with ten minutes to board. Coverage refers to selected rail stations.</p>
         <p>Boston research uses schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
           Last Mile is an independent student project.</p>
       </details>

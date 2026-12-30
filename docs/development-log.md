@@ -47,3 +47,9 @@ The regression command for this and subsequent phases is `python -B -m unittest 
 Dec 30 · Codex built a scoped timetable index using only the derived ride records. A binary search followed by a best-arrival lookup allows a later express to beat a local. The research CSV is a test oracle only. The Phase 2 regression commands both returned 0. Python 6/6, Vitest 29/29, tsc and Vite passed, Chrome 2/2. All 16 station pairs matched the independent study. Baseline 9/16, candidate 13/16, candidate at +5, +10 and +15 returned 13, 12 and 12. Verified inclusive 20:58 and 21:18 release boundaries.
 
 Manual transfer cross-check against the recorded feed rows: 21:12 to 21:20 is 480 s. Subtract 204 s for 70021 to 70077, leaving 276 s. Extra 240 s fits while 300 s forces a later train. Tests also cover prohibited or absent rules, wrong branch, overtaking, weights and deadlines. Outcomes describe only scheduled station arrivals. The sample screen remains the prior baseline until the optimizer is connected.
+
+## Phase 4 · Validate and compare legal agendas in a worker
+
+Dec 30 · Codex implemented ordered constraint search and connected it to the sample view. Hand check: welcome and keynote are pinned, demos must follow the keynote and both remaining activities follow demos. Only two orders survive. Swapping awards and networking reverses one pair and moves required finish from 21:20 to 20:50, preserving the 120-minute booking and every activity. The worker ranks nominal coverage, +10 coverage and then fewer inversions. A three-item fixture independently checks six candidates and the smallest useful edit.
+
+Both Phase 2 regression commands returned 0. Python 6/6, Vitest 33/33, type check and build passed, Chrome 2/2 including calculated 9/16 and 13/16 on both entry points. Locked awards and all-required cases retained the agenda. UI editing and interactive exploration are next. No real attendance is inferred.
