@@ -7,6 +7,8 @@ import { Timeline } from './Timeline'
 import { StationMap } from './StationMap'
 import { Editor, Settings } from './Editor'
 import { Journey } from './Journey'
+import { simulate } from '../domain/overrun'
+import { Overrun } from './Overrun'
 
 const calendar = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
@@ -21,22 +23,28 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [list,setList] = useState(false)
   const [compare,setCompare] = useState(false)
   const [preview,setPreview] = useState<number>()
+  const [delay,setDelay] = useState(0)
   const [selected,setSelected] = useState('place-SB-0189')
   const input = useMemo(()=>({sheet,options}),[sheet,options])
   const {plan,error,data} = usePlan(input)
   const query = useMemo(()=>data && search(data,options),[data,options])
   const time = (minutes:number)=>displayTime(minutes,clock)
   const active = compare && plan ? plan.proposed : sheet
-  const release = preview ?? finish(active)
+  const cases = compare && plan && query ? simulate(finish(sheet),finish(plan.proposed),query) : undefined
+  const scenario = cases?.find(c=>c.delay===delay)
+  const simulatedFinish = finish(active)+delay
+  const sliderEnd = Math.max(1380,simulatedFinish)
+  const release = preview ?? simulatedFinish
   const report = plan && query?.(release)
-  const before = plan?.before
-  const after = plan?.after
+  const before = scenario?.before ?? plan?.before
+  const after = scenario?.after ?? plan?.after
   const current = report?.results.find(r=>r.station.id===selected) ?? report?.results[0]
   const gains = report?.results.filter((o,i)=>feasible(o)&&!feasible(before!.results[i]!))??[]
   const lost = report?.results.filter((o,i)=>!feasible(o)&&feasible(before!.results[i]!))??[]
   const rows = rowsFor(sheet)
   const close = ()=>setDialog('')
-  function showPlan(on:boolean) { setCompare(on);setPreview(undefined) }
+  function chooseDelay(minutes:number) { setDelay(minutes);setPreview(undefined) }
+  function showPlan(on:boolean) { setCompare(on);chooseDelay(0) }
   return <>
     <header>
       <div className="masthead">
@@ -91,7 +99,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             </dl>
           </section>
           <section className="change">
-            <span className="label">Schedule comparison</span>
+            <span className="label">Schedule comparison {delay>0&&' · +'+delay+' min simulation'}</span>
             <p role="status" className="score">{error?'Unavailable':plan&&before&&after?
               `${before.fits}/${before.known} → ${after.fits}/${after.known}`:'Checking…'}</p>
             {plan&&<><p>{plan.changed?
@@ -104,6 +112,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           </section>
           {compare&&plan&&<section className="compare">
             <h2>Agenda comparison</h2>
+            {cases&&scenario&&<Overrun cases={cases} selected={scenario} choose={chooseDelay}/>}
             <Timeline title="Original" sheet={sheet} clock={clock}/>
             <Timeline title="Proposed" sheet={plan.proposed} clock={clock}/>
             <p>{plan.pairs} reversed activity {plan.pairs===1?'pair':'pairs'}. Anyone leaving after the required program may miss optional activities.</p>
@@ -118,7 +127,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
         <div className="right">
           {report&&data&&current&&<section aria-label="Station coverage">
             <div className="bar station-header">
-              <div><h2>{preview!==undefined?'Preview':compare?'Proposed':'Original'} · {report.fits} of {report.known} destinations</h2>
+              <div><h2 aria-live="polite">{preview!==undefined?'Preview':compare?'Proposed':'Original'} · {report.fits} of {report.known} destinations{delay>0&&preview===undefined?' · +'+delay+' min':''}</h2>
                 <p>Arrive by {time(options.cutoff)} · {options.access} min to board · +{options.extra} min transfer</p>
               </div>
               <div className="switch">
@@ -131,8 +140,8 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
                 <label htmlFor="release">Explore release time · <b>{time(release)}</b></label>
                 {preview!==undefined&&<button onClick={()=>setPreview(undefined)}>Return to agenda</button>}
               </div>
-              <input id="release" type="range" min={1020} max={1380} value={release} aria-valuetext={time(release)} onChange={e=>setPreview(+e.target.value)}/>
-              <div className="bar"><small>{time(1020)}</small><small>{time(1380)}</small></div>
+              <input id="release" type="range" min={1020} max={sliderEnd} value={release} aria-valuetext={time(release)} onChange={e=>setPreview(+e.target.value)}/>
+              <div className="bar"><small>{time(1020)}</small><small>{time(sliderEnd)}</small></div>
             </div>
             {list?<><button className="sort" onClick={()=>setSort(!sort)}>{sort?'Sort by station':'Sort by result'}</button>
             <div className="destinations">
