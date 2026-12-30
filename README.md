@@ -1,36 +1,59 @@
-# Last-Mile
+# Last Mile
 
-Last Mile examines how campus event schedules affect commuters. This **Phase 1** build displays the original Wednesday project showcase at Ruggles in Boston. It shows the five activities, the required finish and the room closing time. Switch between 12- and 24-hour times or expand the source note.
+**Can commuters stay for awards and still catch their train?** Last Mile helps a campus organizer reorder an event around scheduled departures from Ruggles in Boston. It preserves the room booking, activity lengths, fixed starts and prerequisites.
 
-This is a **read-only sample agenda**. It contains no transit importer, route search, schedule comparison, or student data. The research results in this checkout are independent of the running app.
+In the Wednesday showcase, moving awards ahead of optional networking ends the required program at **8:50 PM**. The room still closes at **9:20 PM**. Someone leaving after awards may miss networking.
 
-## Run locally
+## Run the demo
 
-Use Node.js 24 with npm 11 (verified with 24.14.1 and 11.11.0). For Chrome tests, install stable Google Chrome. The app itself only requires a browser. The following commands use Windows PowerShell. On other systems substitute `npm` for `npm.cmd`.
+Use Git, Node.js 24 and npm 11. Tested on Windows with Node 24.14.1 and npm 11.11.0. In PowerShell, use `npm.cmd` as shown. On macOS or Linux, use `npm`.
 
 ```powershell
+git clone --single-branch --branch main https://github.com/mohammed-danyal/Last-Mile.git
+cd Last-Mile
 npm.cmd ci --no-audit --no-fund
-npm.cmd run dev
+npm.cmd run build
+npm.cmd run preview
 ```
 
-Open [the run sheet](http://127.0.0.1:5173/). You should see January 13, 2027 and a 7:20 PM start. Press Tab and Enter to switch clocks. Both end times should read 21:20. Press Ctrl+C in the terminal to stop the server.
+Open [the local production preview](http://127.0.0.1:4173/). No account, API key, Python installation or raw feed download is needed. Stop the server with Ctrl+C.
 
-## Verify
+## Reproduce the decision
 
-Run `npm.cmd run check` with ports 5173 and 4173 free. It runs the following commands in sequence.
+1. Open **Wednesday project showcase** with the default 10 minutes to board, 10:15 PM destination deadline and zero extra transfer time.
+2. Select **Compare agendas**. The proposal moves awards to 8:40 PM and networking to 8:50 PM. Stoughton, Needham Heights, West Roxbury and Braintree gain qualifying trips. Providence, Attleboro and Forge Park/495 still miss the deadline.
+3. Choose **+10** under **What if we run late?** The proposed group reaches Ruggles at 9:10 PM, two minutes after the 9:08 PM Stoughton train. Keeping all activities at full length would also exceed the booking by ten minutes.
+4. Return to **+0**. Select Braintree on the map or list to inspect the transfer. Try **Apply proposed agenda**, **Undo applied agenda** or **Reset example**.
 
-| Command | Purpose |
-|---|---|
-| `npm.cmd test` | Run the fixture and clock-format tests in Vitest. |
-| `npm.cmd run build` | Type-check the project and create a static production bundle in dist/. |
-| `npm.cmd run test:browser` | After building, run Playwright in headless local Chrome against both the dev server and production preview. The test runner manages both servers. |
+| Delay to required finish | Original | Proposed |
+| --- | ---: | ---: |
+| On time | 9/16 | 13/16 |
+| +5 min | 9/16 | 13/16 |
+| +10 min | 8/16 | 12/16 |
+| +15 min | 8/16 | 12/16 |
 
-To inspect the production output yourself after the build, run `npm.cmd run preview` and visit [the preview](http://127.0.0.1:4173/). No API keys, downloads of transit data or Python installation are needed for Phase 1.
+Each selected destination counts once. Unknowns are excluded. These are scheduled station arrivals for an illustrative event. No attendance change or organizer adoption has been measured.
 
-## Project guide
+## How it works
 
-- [Sample fixture](fixtures/showcase.ts) holds the approved event order. [Display helpers](src/domain/runSheet.ts) derive the row times from durations. [React view](src/ui/RunSheetView.tsx) renders them.
-- [Product requirements](docs/PRD.md) and [implementation plan](docs/implementation-plan.md) describe the intended full pilot. [Development log](docs/development-log.md) records delivered scope, tests and AI assistance.
-- [Boston research](research/city-selection.md) records the timetable sources, local archive checksums and study assumptions. Raw ZIPs are ignored by Git.
+The [journey search](src/domain/journeys.ts) checks eligible platform departures and transfer minimums to the second. The [agenda optimizer](src/domain/agenda.ts) evaluates legal orders of 2–8 blocks in a browser worker. It favors on-time coverage, then coverage at +10 minutes, then fewer reversed activity pairs. The [independent comparison](research/pilot-comparison.csv) supplies test expectations only.
 
-Schedule data for the research was provided by MassDOT, using the [MBTA Winter 2027 D feed](https://github.com/mbta/gtfs-documentation). The [developer agreement](https://github.com/mbta/gtfs-documentation/blob/master/developers-license-agreement.pdf) governs the feed. Last Mile is an independent student project. The event is hypothetical.
+**Scope.** January 13, 2027, Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count. Routes include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
+
+**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **About this example and its sources**. Offline reload requires service worker support and retained browser storage. Edits stay in memory and reload restores the example. Copy includes activity names, times and assumptions, so use public titles. Station selections and counts stay out of the export.
+
+## Verify and develop
+
+- Run `npm.cmd run check` with stable Google Chrome installed and ports 5173 and 4173 free. This runs Vitest, type checks, builds and tests the app in Playwright. It starts both local servers. The offline checks run only against production.
+- For development, run `npm.cmd run dev` and open [the development server](http://127.0.0.1:5173/). The offline cache is production-only.
+- Optional with Python 3.12, run `python -B -m unittest discover -s tests/python -v`. The full rebuild test skips without the original pinned ZIP. The [source register](research/city-selection.md) documents the snapshot and checksums.
+
+Browser checks use desktop Chrome at 1280 px and 375 px widths. Physical phones and other browsers remain unverified. This guide describes a local build.
+
+## Credits and project record
+
+Schedule data provided by MassDOT · MBTA Winter 2027 D · Independent planning estimate. The [Python importer](tools/gtfs/prepare.py) produced the [bundled subset](public/data/manifest.json). See the [data notice](public/data/NOTICE.txt) and [developer agreement](https://www.mass.gov/doc/developers-license-agreement-11132009/download).
+
+Built with React, TypeScript and Vite. OpenAI Codex assisted with ideation, transit research, planning, implementation, debugging, automated testing and documentation. The app calculates results locally using timetable data and explicit rules.
+
+[Product requirements](docs/PRD.md) · [Implementation plan](docs/implementation-plan.md) · [Development log](docs/development-log.md)

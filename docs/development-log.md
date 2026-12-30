@@ -85,3 +85,14 @@ Ran `python -B -m unittest discover -s tests/python -v` with Python 3.12 and `$e
 Verified missing manifest, wrong date, damaged rides, retry with an edit, failed worker and removal of stale results at 1280 px dev and 375 px preview. In production Chrome repaired a corrupt cache, reloaded offline and completed comparison, Braintree detail, +10 simulation, apply and undo with zero third-party requests. A loopback update test rejected damaged replacement assets, retained the original 881 rides and then retired the old cache on a successful upgrade while preserving an unrelated cache.
 
 Offline availability needs a successful first installation, retained browser storage and HTTPS or localhost. Reload restores the example. Edits remain in memory only. Other browsers, physical devices and hosted conditions were not tested. No deployment.
+
+## Phase 7a · Reproduce the judge walkthrough from GitHub
+
+Dec 30 · Codex verified origin/main at 05f3e5f7fb53b49f59ed607ecf14e33f6c472c8e, cloned that SHA into a fresh temporary directory with `git clone --single-branch --branch main https://github.com/mohammed-danyal/Last-Mile.git`, and rewrote the README against the running app. No application or dependency changes. Node 24.14.1 and npm 11.11.0 on Windows. The clone contained the credited MassDOT subset and no raw ZIP.
+
+- `npm.cmd ci --no-audit --no-fund` installed 58 packages. `npm.cmd run build` passed type checking, Vite and offline asset generation.
+- `python -B -m unittest discover -s tests/python -v` passed five tests. The frozen archive rebuild skipped as expected without the local ZIP.
+- `$env:LAST_MILE_REUSE_DEV='1'; npm.cmd run check` passed 36 unit tests, the build and 18 Chrome tests in 44.6 seconds of browser testing. Two production-only tests skipped on dev and passed in preview. An existing Last Mile server occupied 5173, so the suite reused it. Playwright launched the fresh clone's production preview via `npm run preview` on 4173. Git status in the clone remained clean.
+- A separate 1280 px Chrome walkthrough started both servers from the fresh clone via Vite's API, using preview 4173 and alternate dev port 5174. Both showed 9/16 → 13/16, four gains and no losses. At +10 both showed 8/16 → 12/16 and Ruggles ready at 9:10 PM, two minutes after train 6329. Returning to +0 showed Braintree's 204 s minimum and 276 s spare. Apply retained 9:20 PM venue close with 8:50 PM required finish. Undo restored the reference comparison. Reset was exercised.
+
+This checks a local illustrative timetable decision. No deployment, independent user validation, attendance outcome, physical mobile testing or cross-browser claim.
