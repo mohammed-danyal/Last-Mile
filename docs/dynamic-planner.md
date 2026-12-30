@@ -10,6 +10,14 @@ Dan requested a planner for a real event location and schedule. The [original Bo
 
 The pilot remains bounded by the verified MBTA timetable. No arbitrary-address routing, live delay forecast or attendance prediction is implied.
 
+## D2a · Adapt the existing plan
+
+Choose **Edit event & location** to name the event, add an optional venue and select a boarding station. The venue appears on the copied agenda. The boarding station drives the calculation, while the organizer supplies the time to reach it. **Journey settings** controls the walk allowance, deadline and destinations. The extra transfer field applies only at Ruggles and Back Bay. Switching to South Station clears it.
+
+With all stations selected, a location change uses the new station’s supported set. For a custom subset, the dialog lists unavailable selections and retains the rest. If none are supported, saving requires an explicit choice to use all supported destinations or a different origin. Recheck the denominator before comparing locations. Applying or undoing the recommended order retains the chosen event details. **Reset example** restores the original Ruggles case.
+
+The [browser checks](../tests/browser/location.spec.ts) exercise the existing interface. Starting with a blank agenda and changing the service date remain outside D2a.
+
 ## D1 · Verified routing contract
 
 Use [boardingStations and destinations](../src/domain/journeys.ts) to populate the next interface. Pass the selected parent ID and date to the search. The [agenda worker](../src/worker/plan.ts) uses the same origin ID and rejects a mismatched display name. The legacy two-argument search retains the Ruggles reference. An explicit unsupported origin, date, destination or time raises a range error. A supported station can still have no eligible departure.
@@ -26,7 +34,7 @@ For example, train 6329 departs South Station at 21:00, Back Bay at 21:05 and Ru
 
 At 20:50 release, Back Bay to Braintree uses Orange 79951506 from 70015 and Red 80151915 from 70077, arriving around 21:37. At Downtown Crossing the four-minute gap leaves 36 seconds after the published 204-second minimum. South Station uses direct Red 80151914 from 70079, arriving around 21:27. South Station trains are excluded from the Downtown Crossing transfer index.
 
-### Reproduce without a location picker
+### Reproduce from the command line
 
 With Node 24 at the repository root, run `node --input-type=module` with the following JavaScript on standard input, or paste it in a Node 24 REPL using dynamic imports.
 

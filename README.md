@@ -1,6 +1,6 @@
 # Last Mile
 
-**Can commuters stay for awards and still catch their train?** Last Mile helps a campus organizer reorder an event around scheduled departures from Ruggles in Boston. It preserves the room booking, activity lengths, fixed starts and prerequisites.
+**Can commuters stay for awards and still catch their train?** Last Mile helps a campus organizer reorder an event around scheduled departures from Ruggles, Back Bay or South Station in Boston. It preserves the room booking, activity lengths, fixed starts and prerequisites.
 
 In the Wednesday showcase, moving awards ahead of optional networking ends the required program at **8:50 PM**. The room still closes at **9:20 PM**. Someone leaving after awards may miss networking.
 
@@ -17,6 +17,12 @@ npm.cmd run preview
 ```
 
 Open [the local production preview](http://127.0.0.1:4173/). No account, API key, Python installation or raw feed download is needed. Stop the server with Ctrl+C.
+
+## Adapt the example
+
+Choose **Edit event & location**. Name the event, optionally name the venue and select the station where attendees board. The venue is a label. Set the walk and boarding allowance, arrival deadline and supported destinations in **Journey settings**. Use **Edit agenda** to adjust the time and program. The current interface starts from the sample on January 13, 2027. **Reset example** restores the Ruggles case.
+
+The [boarding station guide](docs/dynamic-planner.md) lists the supported paths. Coverage is specific to each station. Review destination changes before saving, especially when comparing venues for a particular audience.
 
 ## Reproduce the decision
 
@@ -38,9 +44,9 @@ Each selected destination counts once. Unknowns are excluded. These are schedule
 
 The [journey search](src/domain/journeys.ts) checks eligible platform departures and transfer minimums to the second. The [agenda optimizer](src/domain/agenda.ts) evaluates legal orders of 2–8 blocks in a browser worker. It favors on-time coverage, then coverage at +10 minutes, then fewer reversed activity pairs. The [independent comparison](research/pilot-comparison.csv) supplies test expectations only.
 
-**Scope.** January 13, 2027, Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count. Routes include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
+**Scope.** January 13, 2027, Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count. Ruggles and Back Bay include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. South Station uses direct Red Line and selected commuter rail trips only. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
 
-**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **About this example and its sources**. Offline reload requires service worker support and retained browser storage. Edits stay in memory and reload restores the example. Copy includes activity names, times and assumptions, so use public titles. Station selections and counts stay out of the export.
+**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **Timetable sources and limitations**. Offline reload requires service worker support and retained browser storage. Edits stay in memory and reload restores the example. Copy includes the event, venue, boarding station, activities, times and assumptions, so use public names. Destination selections and counts stay out of the export.
 
 ## Verify and develop
 

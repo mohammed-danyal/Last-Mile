@@ -17,6 +17,6 @@ export function CopySheet({ text }: { text: string }) {
     <span aria-live="polite">{state==='copied' ? ' Copied' : state==='manual' ? ' Select and copy the text below.' : ''}</span>
     {state==='manual' && <textarea aria-label="Run sheet to copy" readOnly rows={10}
       value={text} onFocus={e=>e.currentTarget.select()}/>}
-    <small>Includes activity names and planned times. Station selections and counts stay private.</small>
+    <small>Includes event, venue, activities and planned times. Destination selections and counts stay private.</small>
   </div>
 }

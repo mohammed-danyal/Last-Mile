@@ -3,6 +3,14 @@
 .masthead,main { width:min(1230px,94%) }
 .masthead { justify-content:flex-start; gap:22px }
 .basis { color:var(--muted); margin:6px 0 0 }
+.event-location { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-top:10px }
+.event-location span { color:var(--muted); overflow-wrap:anywhere }
+.event-location b { color:var(--ink) }
+.event-fields { display:grid; gap:14px; margin-bottom:18px }
+.event-fields input,.event-fields select {
+  display:block; width:100%; font:inherit; font-size:1rem; min-height:44px;
+  border:1px solid #819895; border-radius:4px; padding:6px; margin-top:5px; color:var(--ink); background:white
+}
 legend[draggable] { cursor:grab }
 .sort { margin-bottom:10px }
 .location { color:#c9ded6; border-left:1px solid #74908c; padding-left:22px }

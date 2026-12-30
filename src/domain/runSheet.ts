@@ -10,6 +10,7 @@ export interface Activity {
 // A display fixture already in program order. Times are local minutes from midnight.
 export interface RunSheet {
   event: string
+  venue?: string
   originId: string
   hub: string
   city: string

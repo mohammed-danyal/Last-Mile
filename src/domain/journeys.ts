@@ -45,6 +45,8 @@ export interface Options {
 export const defaults: Options = {access: 10, cutoff: 22 * 60 + 15, extra: 0, weights: {}}
 export const hub = 'place-rugg'
 export const interchange = 'place-dwnxg'
+// D1 coverage for South Station includes direct Red and commuter rail only.
+export const directOnly = (originId: string) => originId === 'place-sstat'
 export interface JourneyContext {
   originId: string
   serviceDate: string

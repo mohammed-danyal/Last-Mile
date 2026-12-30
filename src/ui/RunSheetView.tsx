@@ -1,11 +1,11 @@
 import { useState, useMemo, useRef } from 'react'
-import { defaults, feasible, search, type Options } from '../domain/journeys'
+import { defaults, directOnly, feasible, search, type Options } from '../domain/journeys'
 import { displayTime, rowsFor, type RunSheet } from '../domain/runSheet'
 import { finish } from '../domain/agenda'
 import { usePlan } from './usePlan'
 import { Timeline } from './Timeline'
 import { StationMap } from './StationMap'
-import { Editor, Settings } from './Editor'
+import { Editor, EventLocation, Settings, type EventDetails } from './Editor'
 import { Journey } from './Journey'
 import { simulate } from '../domain/overrun'
 import { Overrun } from './Overrun'
@@ -33,7 +33,9 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [selected,setSelected] = useState('place-SB-0189')
   const input = useMemo(()=>({sheet,options}),[sheet,options])
   const {plan,error,data,retry} = usePlan(input)
-  const query = useMemo(()=>data && search(data,options,sheet),[data,options,sheet])
+  const {originId,serviceDate} = sheet
+  const direct = directOnly(originId)
+  const query = useMemo(()=>data && search(data,options,{originId,serviceDate}),[data,options,originId,serviceDate])
   const time = (minutes:number)=>displayTime(minutes,clock)
   const active = compare && plan ? plan.proposed : sheet
   const cases = compare && plan && query ? simulate(finish(sheet),finish(plan.proposed),query) : undefined
@@ -65,6 +67,13 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
     setSort(false)
     setSelected('place-SB-0189')
   }
+  function updateLocation(details:EventDetails, next:Options) {
+    setSheet({...sheet,...details})
+    if (previous) setPrevious({...previous,...details})
+    setOptions(next)
+    chooseDelay(0)
+    close()
+  }
   const ready = !error && !dialog && preview===undefined && !!plan?.before.known
   const canCopy = ready && (compare || !plan?.changed || previous)
   return <>
@@ -85,11 +94,15 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
       <div className="bar title">
         <div>
           <div className="context">
-            <span className="label">Example event</span>
+            <span className="label">{sheet===sample?'Example event':'Event plan'}</span>
             <time dateTime={sheet.serviceDate}>{calendar.format(new Date(sheet.serviceDate))}</time>
           </div>
-          <small className="basis">Published timetable · Illustrative rider groups · {sheet.hub}, Boston</small>
+          <small className="basis">Published timetable · Illustrative rider groups · Boston</small>
           <h1>{sheet.event}</h1>
+          <div className="event-location">
+            <span>{sheet.venue&&<>{sheet.venue} · </>}Board at <b>{sheet.hub}</b></span>
+            <button disabled={!data} onClick={()=>setDialog('location')}>Edit event &amp; location</button>
+          </div>
         </div>
         <div className="actions">
           <button onClick={resetExample}>Reset example</button>
@@ -151,7 +164,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             {canCopy&&<CopySheet key={delay+String(clock)} text={runSheetText(plan.proposed,options,clock,delay)}/>}
           </section>}
           <details className="source">
-            <summary>About this example and its sources</summary>
+            <summary>Timetable sources and limitations</summary>
             {import.meta.env.PROD&&data&&<OfflineNote/>}
             <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
             <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
@@ -162,7 +175,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           {report&&data&&current&&<section aria-label="Station coverage">
             <div className="bar station-header">
               <div><h2 aria-live="polite">{preview!==undefined?'Preview':compare?'Proposed':'Original'} · {report.fits} of {report.known} destinations{delay>0&&preview===undefined?' · +'+delay+' min':''}</h2>
-                <p>Arrive by {time(options.cutoff)} · {options.access} min to board · +{options.extra} min transfer</p>
+                <p>Arrive by {time(options.cutoff)} · {options.access} min to board · {direct?'Direct only':'+'+options.extra+' min transfer'}</p>
               </div>
               <div className="switch">
                 <button aria-pressed={!list} onClick={()=>setList(false)}>Map</button>
@@ -184,18 +197,21 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
                 <span>{compare?'Original '+before!.results[i]!.state+' → ':''}{r.state}</span>
               </button>)}
             </div></>:<StationMap data={data} report={report} selected={current.station.id} pick={setSelected} gained={gains.map(r=>r.station.id)}/>}
-            <div className="scope">Ruggles · Direct Orange, Needham, Franklin and Providence/Stoughton service, plus one Orange → Red change at Downtown Crossing. Tight trips fail with a five-minute delay. {report.unknown} unknown.</div>
+            <div className="scope">{report.origin.name} · {direct
+              ? 'Direct Red Line, Needham, Franklin and Providence/Stoughton service only.'
+              : 'Direct Orange, Needham, Franklin and Providence/Stoughton service, plus one Orange → Red change at Downtown Crossing.'} Tight trips fail with a five-minute delay. {report.unknown} unknown.</div>
             {(compare||preview!==undefined)&&<div className="diff" aria-live="polite">
               <p><b>Gained</b> {gains.map(o=>o.station.name).join(', ')||'None'}</p>
               <p><b>Lost</b> {lost.map(o=>o.station.name).join(', ')||'None'}</p>
               <p><b>Still outside cutoff</b> {report.results.filter(o=>!feasible(o)&&o.state!=='Unknown').map(o=>o.station.name).join(', ')||'None'}</p>
             </div>}
-            <Journey deadline={options.cutoff} result={current} ready={report.ready} clock={clock}/>
+            <Journey origin={report.origin.name} deadline={options.cutoff} result={current} ready={report.ready} clock={clock}/>
           </section>}
         </div>
       </div>
     </main>
     {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>replaceSheet(s)}/>}
-    {dialog==='settings'&&data&&<Settings data={data} options={options} close={close} save={o=>{setOptions(o);setPreview(undefined);close()}}/>}
+    {dialog==='location'&&data&&<EventLocation data={data} sheet={sheet} options={options} close={close} save={updateLocation}/>}
+    {dialog==='settings'&&data&&<Settings data={data} originId={originId} options={options} close={close} save={o=>{setOptions(o);setPreview(undefined);close()}}/>}
   </>
 }

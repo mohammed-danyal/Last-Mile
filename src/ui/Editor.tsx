@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { validate } from '../domain/agenda'
 import { displayTime, rowsFor, type RunSheet, type Activity } from '../domain/runSheet'
-import { destinations, type Timetable, type Options } from '../domain/journeys'
+import { boardingStations, destinations, directOnly, type Timetable, type Options } from '../domain/journeys'
 
 type Close = { close: () => void }
 function Dialog({ title, close, children, save, error }: Close & {
@@ -91,10 +91,58 @@ export function Editor({sheet, close, save}:Close & {sheet:RunSheet,save:(s:RunS
   </Dialog>
 }
 
-export function Settings({data, options, save, close}: Close & {
-  data:Timetable,options:Options,save:(o:Options)=>void
+export type EventDetails = Pick<RunSheet,'event'|'venue'|'hub'|'originId'>
+
+export function EventLocation({data,sheet,options,save,close}: Close & {
+  data:Timetable, sheet:RunSheet, options:Options, save:(details:EventDetails, options:Options)=>void
 }) {
-  const stations = destinations(data)
+  const [event,setEvent] = useState(sheet.event)
+  const [venue,setVenue] = useState(sheet.venue??'')
+  const [originId,setOrigin] = useState(sheet.originId)
+  const [useAll,setUseAll] = useState(false)
+  const origins = boardingStations(data)
+  const origin = origins.find(s=>s.id===originId)!
+  const available = destinations(data,originId)
+  const prior = destinations(data,sheet.originId)
+  const selected = prior.filter(s=>options.weights[s.id])
+  const custom = selected.length>0 && selected.length<prior.length
+  const removed = selected.filter(s=>!available.includes(s))
+  const next = !custom || useAll ? available : selected.filter(s=>available.includes(s))
+  const error = !event.trim() ? 'Enter an event name.' :
+    !next.length ? 'No selected destinations remain. Choose all supported destinations or another station.' : ''
+
+  function commit() {
+    const weights = next.length===available.length ? {} : Object.fromEntries(next.map(s=>[s.id,1]))
+    save({event:event.trim(),venue:venue.trim()||undefined,originId,hub:origin.name},
+      {...options,weights,extra:directOnly(originId)?0:options.extra})
+  }
+  return <Dialog title="Event and location" close={close} error={error} save={commit}>
+    <div className="event-fields">
+      <label>Event name<input required maxLength={80} value={event} onChange={e=>setEvent(e.target.value)}/></label>
+      <label>Venue name (optional)<input maxLength={80} value={venue} onChange={e=>setVenue(e.target.value)}/></label>
+      <label>Boarding station<select value={originId} onChange={e=>{setOrigin(e.target.value);setUseAll(false)}}>
+        {origins.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
+      </select></label>
+    </div>
+    <p>Choose where attendees board. The venue name is a label. Allow {options.access} min to reach the platform or adjust it in Journey settings.</p>
+    <div aria-live="polite">
+      <p><b>{next.length} of {available.length} destinations selected</b> · {directOnly(originId)
+        ? 'Direct rail only. The extra transfer allowance resets to zero.'
+        : 'Direct rail or one change at Downtown Crossing.'}</p>
+      {originId!==sheet.originId&&(!custom
+        ? <p>All supported destinations will be selected for {origin.name}. The set differs by station.</p>
+        : <>
+          {removed.length>0&&<p className="warning">Unavailable from {origin.name} · {removed.map(s=>s.name).join(', ')}</p>}
+          <label><input type="checkbox" checked={useAll} onChange={e=>setUseAll(e.target.checked)}/> Use all supported destinations</label>
+        </>)}
+    </div>
+  </Dialog>
+}
+
+export function Settings({data, originId, options, save, close}: Close & {
+  data:Timetable,originId:string,options:Options,save:(o:Options)=>void
+}) {
+  const stations = destinations(data,originId)
   const [ids,setIds] = useState(()=>stations.filter(s=>!Object.keys(options.weights).length || options.weights[s.id]).map(s=>s.id))
   const [draft,setDraft] = useState(options)
   const error = !ids.length?'Choose at least one destination.':draft.cutoff<1080 || draft.cutoff>1530?'Choose a deadline from 6 PM to 1:30 AM the next day.':''
@@ -105,7 +153,7 @@ export function Settings({data, options, save, close}: Close & {
       <label>Minutes to board<input type="number" min="0" max="30" required value={draft.access} onChange={e=>setDraft({...draft,access:+e.target.value})}/></label>
       <label>Arrive by<input type="time" required value={displayTime(draft.cutoff%1440,true)}
         onChange={e=>{if(e.target.value){const m=parseTime(e.target.value);setDraft({...draft,cutoff:m<1080?m+1440:m})}}}/></label>
-      <label>Extra transfer min<input type="number" min="0" max="10" required value={draft.extra} onChange={e=>setDraft({...draft,extra:+e.target.value})}/></label>
+      {!directOnly(originId)&&<label>Extra transfer min<input type="number" min="0" max="10" required value={draft.extra} onChange={e=>setDraft({...draft,extra:+e.target.value})}/></label>}
     </div>
     <div className="bar"><h3>Destinations · {ids.length}</h3>
       <button type="button" onClick={()=>setIds(ids.length===stations.length?[]:stations.map(s=>s.id))}>{ids.length===stations.length?'Clear all':'Select all'}</button></div>

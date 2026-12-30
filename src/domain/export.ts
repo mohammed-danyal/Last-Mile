@@ -1,5 +1,6 @@
 import { finish, validate } from './agenda'
 import type { Options } from './journeys'
+import { directOnly } from './journeys'
 import { displayTime, rowsFor, type RunSheet } from './runSheet'
 
 // Only public schedule fields and timing assumptions cross the export boundary.
@@ -16,12 +17,14 @@ export function runSheetText(
   const rows = rowsFor(sheet)
   return [
     sheet.event + ' · ' + sheet.serviceDate + ' · Boston local time',
+    ...(sheet.venue ? ['Venue · ' + sheet.venue] : []),
     ...rows.map(a => time(a.start) + ' – ' + time(a.end) + '  ' + a.title.trim() +
       (a.required ? ' (required)' : ' (optional)')),
     'Required program ends ' + time(finish(sheet)) + ' · Venue closes ' + time(rows.at(-1)!.end),
     'Allow ' + access + ' min to board at ' + sheet.hub + '. Arrive by ' + time(cutoff) +
-      '. Extra transfer allowance ' + extra + ' min.',
-    'Equal weight per known example destination. Unknowns excluded. Selected direct rail or one Orange to Red transfer only.',
+      (directOnly(sheet.originId) ? '. Direct rail only.' : '. Extra transfer allowance ' + extra + ' min.'),
+    'Equal weight per known destination. Unknowns excluded. ' + (directOnly(sheet.originId)
+      ? 'Selected Red Line and commuter rail trips.' : 'Selected direct rail or one Orange to Red transfer only.'),
     'Scheduled trips only. +1 means the next calendar day on this timetable. Check your trip before leaving.',
     ...(rows.some(a => !a.required) ? ['Leaving after required activities may mean missing optional activities.'] : []),
     ...(delay ? ['Simulation only · +' + delay + ' min would exceed the booking if all activities keep their length.'] : []),
