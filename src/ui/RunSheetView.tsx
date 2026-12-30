@@ -11,6 +11,7 @@ import { simulate } from '../domain/overrun'
 import { Overrun } from './Overrun'
 import { runSheetText } from '../domain/export'
 import { CopySheet } from './CopySheet'
+import { OfflineNote } from './OfflineNote'
 
 const calendar = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
@@ -29,7 +30,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [delay,setDelay] = useState(0)
   const [selected,setSelected] = useState('place-SB-0189')
   const input = useMemo(()=>({sheet,options}),[sheet,options])
-  const {plan,error,data} = usePlan(input)
+  const {plan,error,data,retry} = usePlan(input)
   const query = useMemo(()=>data && search(data,options),[data,options])
   const time = (minutes:number)=>displayTime(minutes,clock)
   const active = compare && plan ? plan.proposed : sheet
@@ -96,7 +97,10 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           </button>
         </div>
       </div>
-      {error&&<p role="alert">{error}</p>}
+      {error&&<div role="alert">
+        <p>{error} Your agenda is preserved. Comparison and copy are paused.</p>
+        <button onClick={retry}>Retry schedule</button>
+      </div>}
       <div className="desk">
         <div className="left">
           <section className="sheet">
@@ -146,6 +150,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           </section>}
           <details className="source">
             <summary>About this example and its sources</summary>
+            {import.meta.env.PROD&&data&&<OfflineNote/>}
             <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
             <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
               Independent planning estimate. <a href="https://www.mass.gov/doc/developers-license-agreement-11132009/download">Data terms</a> · <a href="https://www.mbta.com/trip-planner">Check your trip</a>.</p>

@@ -1,35 +1,64 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Input, Plan } from '../worker/plan'
 import type { Timetable } from '../domain/journeys'
+import { loadSchedule } from './loadSchedule'
+
+const unavailable = 'Schedule unavailable. Could not verify the January 13 timetable. Reconnect and retry on localhost or HTTPS.'
+const calculationFailed = 'Calculation unavailable. Check that this browser allows workers and retry.'
 
 export function usePlan(input: Input) {
   const [data,setData] = useState<Timetable>()
   const [answer,setAnswer] = useState<{input:Input, plan:Plan}>()
   const [error,setError] = useState('')
+  const [attempt,setAttempt] = useState(0)
   const worker = useRef<Worker | null>(null)
   const sequence = useRef(0)
   useEffect(()=>{
     const controller = new AbortController()
-    fetch('/data/rides.json',{signal:controller.signal}).then(r=>r.json()).then(setData)
-      .catch(()=>{if (!controller.signal.aborted) setError('Schedule unavailable.')})
-    return ()=>controller.abort()
-  },[])
+    const timer = setTimeout(()=>{controller.abort();setError(unavailable)},15000)
+    loadSchedule(controller.signal,attempt>0)
+      .then(value=>{if (!controller.signal.aborted) setData(value)})
+      .catch(()=>{if (!controller.signal.aborted) setError(unavailable)})
+      .finally(()=>clearTimeout(timer))
+    return ()=>{controller.abort();clearTimeout(timer)}
+  },[attempt])
   useEffect(()=>{
     if (!data) return
-    const instance = new Worker(new URL('../worker/solver.ts',import.meta.url),{type:'module'})
-    worker.current = instance
-    return ()=>instance.terminate()
+    try {
+      const instance = new Worker(new URL('../worker/solver.ts',import.meta.url),{type:'module'})
+      worker.current = instance
+      sequence.current = 0
+      return ()=>{instance.terminate();worker.current=null}
+    } catch { setError(calculationFailed) }
   },[data])
   useEffect(()=>{
-    if (!data || !worker.current) return
+    const instance = worker.current
+    if (!data || !instance || error) return
     const id = ++sequence.current
-    worker.current.onmessage = ({data:reply})=>{
+    const timer = setTimeout(()=>setError(calculationFailed),15000)
+    instance.onmessage = ({data:reply})=>{
       if (reply.id !== id) return
-      setError(reply.error || '')
-      if (reply.result) setAnswer({input,plan:reply.result})
+      clearTimeout(timer)
+      if (reply.error || !reply.result) setError(calculationFailed)
+      else setAnswer({input,plan:reply.result})
     }
-    worker.current.onerror = ()=>setError('Calculation unavailable.')
-    worker.current.postMessage({id,input,data:id===1?data:undefined})
-  },[input,data])
-  return {data,plan:answer?.input === input ? answer.plan : undefined,error}
+    const fail = ()=>setError(calculationFailed)
+    instance.addEventListener('error',fail)
+    instance.addEventListener('messageerror',fail)
+    try {instance.postMessage({id,input,data:id===1?data:undefined})}
+    catch {setError(calculationFailed)}
+    return ()=>{
+      clearTimeout(timer)
+      instance.onmessage = null
+      instance.removeEventListener('error',fail)
+      instance.removeEventListener('messageerror',fail)
+    }
+  },[input,data,error])
+  function retry() {
+    setAnswer(undefined)
+    setData(undefined)
+    setError('')
+    setAttempt(n=>n+1)
+  }
+  return {data,plan:!error && answer?.input === input ? answer.plan : undefined,error,retry}
 }
