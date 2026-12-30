@@ -29,7 +29,7 @@ export function StationMap({data, report, selected, pick, gained}:Props) {
     const labels = city?cityLabels:regionLabels
     return <svg viewBox="0 0 332 396" role="group" aria-label={city?'Central Boston':'Regional overview'}>
       <text className="map-heading" x="15" y="25">{city?'02   BOSTON DETAIL':'01   REGIONAL RAIL'}</text>
-      {data.paths.map((p,i)=><polyline key={i} className={p.route.startsWith('CR')?'rail':'subway'}
+      {data.paths.filter(p=>p.parent===report.origin.id || p.parent===interchange).map((p,i)=><polyline key={i} className={p.route.startsWith('CR')?'rail':'subway'}
         points={p.points.map(pt=>xy(pt).join(',')).join(' ')}/>)}
       {!city && <g className="inset">
         <rect x="187" y="40" width="44" height="86" rx="3"/>

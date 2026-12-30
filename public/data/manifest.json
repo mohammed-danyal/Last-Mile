@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sourceHash": "a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde",
   "sourceUrl": "https://cdn.mbta.com/MBTA_GTFS.zip",
   "downloaded": "2026-12-30",
@@ -17,10 +17,15 @@
     "services": 20,
     "trips": 16681,
     "pilotTrips": 1083,
-    "rides": 881
+    "rides": 1868
   },
-  "coverage": "Ruggles direct rail and Orange to Red at Downtown Crossing",
+  "origins": {
+    "place-rugg": 16,
+    "place-bbsta": 16,
+    "place-sstat": 14
+  },
+  "coverage": "Ruggles and Back Bay direct or Orange to Red at Downtown Crossing. South Station direct only.",
   "credit": "Schedule data provided by MassDOT \u00b7 MBTA Winter 2027 D",
-  "dataHash": "1eb3e18dcec04330f231a450b182bbf05037095effb76d0e6ecffbf8d9674306",
-  "gzipBytes": 21570
+  "dataHash": "902c1b9e5365cc922e66b0a02854bcee7ae47606400c2e1857215d6276b9e8c5",
+  "gzipBytes": 33823
 }

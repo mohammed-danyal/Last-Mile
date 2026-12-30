@@ -1,4 +1,4 @@
-"""Prepare the frozen Ruggles pilot. No network or reference answers used."""
+"""Prepare the frozen Boston rail pilot. No network or reference answers used."""
 import argparse
 import csv
 import gzip
@@ -17,9 +17,18 @@ OUT = ROOT / 'public/data'
 DAY = date(2027, 1, 13)
 ROUTES = {'Orange', 'Red', 'CR-Needham', 'CR-Providence', 'CR-Franklin'}
 HUB, CHANGE = 'place-rugg', 'place-dwnxg'
+BACK_BAY, SOUTH = 'place-bbsta', 'place-sstat'
 DESTINATIONS = ['place-' + suffix for suffix in (
     'SB-0189 NB-0137 brntn forhl ogmnl harsq bbsta north mlmnl NEC-2139 '
     'NEC-1851 NEC-1969 qnctr cntsq FB-0303 NB-0080').split()]
+# A station can be a boarding point and a destination in different queries.
+# South Station has no modeled Orange connection to the three northern stops.
+ORIGINS = {
+    HUB: DESTINATIONS,
+    BACK_BAY: [HUB] + [s for s in DESTINATIONS if s != BACK_BAY],
+    SOUTH: [HUB] + [s for s in DESTINATIONS if s not in
+                    ('place-ogmnl', 'place-north', 'place-mlmnl')],
+}
 
 
 def require(ok, message):
@@ -75,7 +84,9 @@ def ride_pairs(calls, parents, route):
     calls = sorted(calls, key=lambda x: int(x['stop_sequence']))
     for i, a in enumerate(calls):
         platform = a['stop_id']
-        starts = platform in ('70077', '70078') if route == 'Red' else parents[platform] == HUB
+        parent = parents[platform]
+        starts = parent in ORIGINS or (parent == CHANGE and route == 'Red'
+                                       and platform in ('70077', '70078'))
         if not starts or a['pickup_type'] not in ('', '0'):
             continue
         dep = seconds(a['departure_time'])
@@ -85,7 +96,9 @@ def ride_pairs(calls, parents, route):
             end = b['stop_id']
             if b['drop_off_type'] not in ('', '0'):
                 continue
-            if parents[end] not in DESTINATIONS and not (route == 'Orange' and end == '70021'):
+            direct = parents[end] in ORIGINS.get(parent, DESTINATIONS)
+            transfer = parent in (HUB, BACK_BAY) and route == 'Orange' and end == '70021'
+            if not direct and not transfer:
                 continue
             arr = seconds(b['arrival_time'])
             require(arr >= dep, 'Time reversal on ' + a['trip_id'])
@@ -103,7 +116,8 @@ def geometry(z, segments, stops):
             points[shape].append((int(row['shape_pt_sequence']), coordinate(row, 'shape_pt_')))
     paths = []
     seen = set()
-    for shape, (route, start, ends) in sorted(segments.items()):
+    for shape, start in sorted((shape, start) for shape in segments for start in segments[shape]):
+        route, ends = segments[shape][start]
         line = [xy for _, xy in sorted(points[shape])]
         def index(stop):
             x, y = coordinate(stops[stop], 'stop_')
@@ -118,7 +132,7 @@ def geometry(z, segments, stops):
         for x, y in line[lo+1:hi]:
             if (path[-1][0]-x)**2 + (path[-1][1]-y)**2 > 0.0005**2:
                 path.append([x, y])
-        paths.append(dict(route=route, points=path + [line[hi]]))
+        paths.append(dict(route=route, parent=stops[start]['parent_station'], points=path + [line[hi]]))
     return paths
 
 
@@ -138,7 +152,7 @@ def process(z):
     stations = [dict(id=k, name=stops[k]['stop_name'], xy=coordinate(stops[k], 'stop_'),
                      children=sorted(p for p in stops if parents[p] == k and
                                      stops[p]['location_type'] in ('', '0')))
-                for k in [HUB, CHANGE, *DESTINATIONS]]
+                for k in [HUB, CHANGE, *DESTINATIONS, SOUTH]]
     calls = defaultdict(list)
     # The pinned file has unquoted trip IDs in column one. Filter before decoding
     # the remaining three million rows, then parse selected lines as CSV.
@@ -156,16 +170,23 @@ def process(z):
         for ride in ride_pairs(rows, parents, meta['route_id']):
             ride.update(headsign=meta['trip_headsign'], number=meta['trip_short_name'])
             rides.append(ride)
-            seg = segments.setdefault(meta['shape_id'], (ride['route'], ride['origin'], set()))
-            seg[2].add(ride['target'])
-    require(set(DESTINATIONS) <= {r['dest'] for r in rides}, 'Missing destination')
+            starts = segments.setdefault(meta['shape_id'], {})
+            starts.setdefault(ride['origin'], (ride['route'], set()))[1].add(ride['target'])
+    for origin, expected in ORIGINS.items():
+        reachable = {r['dest'] for r in rides if parents[r['origin']] == origin}
+        if CHANGE in reachable:
+            reachable.update(r['dest'] for r in rides if parents[r['origin']] == CHANGE)
+        require(reachable - {CHANGE} == set(expected), 'Coverage mismatch at ' + origin)
     counts['rides'] = len(rides)
-    return (dict(stations=stations, rides=sorted(rides, key=lambda r: (r['dep'], r['trip'], r['arr'])),
+    return (dict(date=DAY.isoformat(), stations=stations,
+                 origins=[dict(id=k, destinations=v) for k, v in ORIGINS.items()],
+                 rides=sorted(rides, key=lambda r: (r['dep'], r['trip'], r['arr'])),
                  transfers=transfer_rules(read(z, 'transfers')), paths=geometry(z, segments, stops)),
-            dict(schemaVersion=1, sourceHash=DIGEST, sourceUrl='https://cdn.mbta.com/MBTA_GTFS.zip',
+            dict(schemaVersion=2, sourceHash=DIGEST, sourceUrl='https://cdn.mbta.com/MBTA_GTFS.zip',
                  downloaded='2026-12-30', version=info['feed_version'], date=DAY.isoformat(),
                  timezone='America/New_York', routes=sorted(ROUTES), counts=counts,
-                 coverage='Ruggles direct rail and Orange to Red at Downtown Crossing',
+                 origins={k:len(v) for k,v in ORIGINS.items()},
+                 coverage='Ruggles and Back Bay direct or Orange to Red at Downtown Crossing. South Station direct only.',
                  credit='Schedule data provided by MassDOT · MBTA Winter 2027 D'))
 
 

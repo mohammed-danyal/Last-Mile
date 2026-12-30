@@ -15,7 +15,9 @@ export async function loadSchedule(signal: AbortSignal, retry: boolean): Promise
     return JSON.parse(new TextDecoder().decode(bytes))
   }
   const [manifest, data] = await Promise.all([verified('manifest'), verified('rides')])
-  if (manifest.schemaVersion !== 1 || manifest.date !== '2027-01-13' ||
+  if (manifest.schemaVersion !== 2 || manifest.date !== '2027-01-13' || data.date !== manifest.date ||
+      data.origins.length !== Object.keys(manifest.origins).length ||
+      data.origins.some((o:Timetable['origins'][number])=>o.destinations.length!==manifest.origins[o.id]) ||
       manifest.timezone !== 'America/New_York' || manifest.dataHash !== snapshot.rides ||
       manifest.counts.rides !== data.rides.length) throw Error('Incompatible timetable')
   return data

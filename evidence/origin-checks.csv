@@ -1,0 +1,25 @@
+origin,release,access_min,deadline,extra_min,destination,raw_expected,engine_observed,trip_ids,stop_times_rows,arrival
+Back Bay,20:50:00,10,22:15:00,0,Stoughton,Fits,Fits,BaseSouthWeekday-877281-6329,3230066-3230073,21:39:00
+Back Bay,20:50:00,10,22:15:00,0,Braintree,Fits,Fits,79951506+80151915,83571-83574 / 259085-259094,21:37:00
+Back Bay,21:20:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+Back Bay,21:20:00,10,22:15:00,0,Braintree,Misses deadline,Misses deadline,79951513+80151919,83711-83714 / 259157-259166,22:17:00
+Back Bay,20:51:00,10,22:15:00,0,Stoughton,Tight,Tight,BaseSouthWeekday-877281-6329,3230066-3230073,21:39:00
+Back Bay,20:51:00,10,22:15:00,0,Braintree,Fits,Fits,79951506+80151915,83571-83574 / 259085-259094,21:37:00
+Back Bay,20:50:00,10,21:39:00,0,Stoughton,Fits,Fits,BaseSouthWeekday-877281-6329,3230066-3230073,21:39:00
+Back Bay,20:50:00,10,21:39:00,0,Braintree,Tight,Tight,79951506+80151915,83571-83574 / 259085-259094,21:37:00
+Back Bay,20:50:00,10,21:38:00,0,Stoughton,Misses deadline,Misses deadline,BaseSouthWeekday-877281-6329,3230066-3230073,21:39:00
+Back Bay,20:50:00,10,21:38:00,0,Braintree,Tight,Tight,79951506+80151915,83571-83574 / 259085-259094,21:37:00
+Back Bay,20:50:00,12,22:15:00,2,Stoughton,Tight,Tight,BaseSouthWeekday-877281-6329,3230066-3230073,21:39:00
+Back Bay,20:50:00,12,22:15:00,2,Braintree,Fits,Fits,79951507+80151916,83591-83594 / 259103-259112,21:47:00
+South Station,20:50:00,10,22:15:00,0,Stoughton,Tight,Tight,BaseSouthWeekday-877281-6329,3230065-3230073,21:39:00
+South Station,20:50:00,10,22:15:00,0,Braintree,Fits,Fits,80151914,259068-259076,21:27:00
+South Station,21:20:00,10,22:15:00,0,Stoughton,Misses deadline,Misses deadline,BaseSouthWeekday-877039-6331,3228859-3228870,23:55:00
+South Station,21:20:00,10,22:15:00,0,Braintree,Fits,Fits,80151917,259122-259130,21:56:00
+South Station,20:51:00,10,22:15:00,0,Stoughton,Misses deadline,Misses deadline,BaseSouthWeekday-877039-6331,3228859-3228870,23:55:00
+South Station,20:51:00,10,22:15:00,0,Braintree,Fits,Fits,80151914,259068-259076,21:27:00
+South Station,20:50:00,10,21:39:00,0,Stoughton,Tight,Tight,BaseSouthWeekday-877281-6329,3230065-3230073,21:39:00
+South Station,20:50:00,10,21:39:00,0,Braintree,Fits,Fits,80151914,259068-259076,21:27:00
+South Station,20:50:00,10,21:38:00,0,Stoughton,Misses deadline,Misses deadline,BaseSouthWeekday-877281-6329,3230065-3230073,21:39:00
+South Station,20:50:00,10,21:38:00,0,Braintree,Fits,Fits,80151914,259068-259076,21:27:00
+South Station,20:50:00,12,22:15:00,2,Stoughton,Misses deadline,Misses deadline,BaseSouthWeekday-877039-6331,3228859-3228870,23:55:00
+South Station,20:50:00,12,22:15:00,2,Braintree,Fits,Fits,80151914,259068-259076,21:27:00

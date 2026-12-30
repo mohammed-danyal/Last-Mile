@@ -5,6 +5,7 @@ export const showcase = {
   event: 'Wednesday project showcase',
   city: 'Boston',
   hub: 'Ruggles',
+  originId: 'place-rugg',
   serviceDate: '2027-01-13',
   startMin: 19 * 60 + 20,
   activities: [

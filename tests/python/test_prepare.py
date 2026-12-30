@@ -46,8 +46,17 @@ class PrepareTest(unittest.TestCase):
         raw = (gt.OUT / 'rides.json').read_bytes()
         self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest['dataHash'])
         data = json.loads(raw)
-        self.assertEqual(manifest['counts'], dict(services=20, trips=16681, pilotTrips=1083, rides=881))
-        self.assertEqual(len(data['rides']), 881)
+        self.assertEqual(manifest['counts'], dict(services=20, trips=16681, pilotTrips=1083, rides=1868))
+        self.assertEqual(len(data['rides']), 1868)
+        self.assertEqual(manifest['schemaVersion'], 2)
+        self.assertEqual(data['date'], '2027-01-13')
+        self.assertEqual(manifest['origins'], {gt.HUB: 16, gt.BACK_BAY: 16, gt.SOUTH: 14})
+        parents = {child: station['id'] for station in data['stations'] for child in station['children']}
+        for start, count in [(gt.HUB, 613), (gt.BACK_BAY, 620), (gt.SOUTH, 367), (gt.CHANGE, 268)]:
+            rides = [r for r in data['rides'] if parents[r['origin']] == start]
+            self.assertEqual(len(rides), count)
+            self.assertTrue(all(parents[r['target']] == r['dest'] != start for r in rides))
+            self.assertTrue(any(path['parent'] == start for path in data['paths']))
         self.assertLess(manifest['gzipBytes'], 1_000_000)
         self.assertEqual({t['target']: t['minSec'] for t in data['transfers']},
                          {'70077': 204, '70078': 145})

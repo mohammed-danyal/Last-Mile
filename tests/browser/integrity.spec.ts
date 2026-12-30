@@ -138,7 +138,7 @@ test('a broken upgrade preserves the working cache and a good upgrade retires it
     })
     release='broken'
     expect(await upgrade()).toBe('redundant')
-    expect(await page.evaluate(async()=>(await (await fetch('/data/rides.json')).json()).rides.length)).toBe(881)
+    expect(await page.evaluate(async()=>(await (await fetch('/data/rides.json')).json()).rides.length)).toBe(1868)
     release='second'
     expect(await upgrade()).toBe('installed')
     await page.close()

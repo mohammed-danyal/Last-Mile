@@ -4,5 +4,6 @@ https://cdn.mbta.com/MBTA_GTFS.zip
 https://github.com/mbta/gtfs-documentation/blob/master/developers-license-agreement.pdf
 
 This independently prepared subset covers selected scheduled rail journeys
-from Ruggles. It omits other services. Times may be approximate or change.
+from Ruggles, Back Bay and South Station. It omits other services.
+These timetable-based forecasts may be approximate or change.
 No agency endorsement or guarantee. Data rights remain with the provider.

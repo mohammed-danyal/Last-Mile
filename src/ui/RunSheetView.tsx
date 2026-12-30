@@ -33,7 +33,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [selected,setSelected] = useState('place-SB-0189')
   const input = useMemo(()=>({sheet,options}),[sheet,options])
   const {plan,error,data,retry} = usePlan(input)
-  const query = useMemo(()=>data && search(data,options),[data,options])
+  const query = useMemo(()=>data && search(data,options,sheet),[data,options,sheet])
   const time = (minutes:number)=>displayTime(minutes,clock)
   const active = compare && plan ? plan.proposed : sheet
   const cases = compare && plan && query ? simulate(finish(sheet),finish(plan.proposed),query) : undefined

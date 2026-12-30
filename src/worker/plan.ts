@@ -4,7 +4,9 @@ import type { RunSheet } from '../domain/runSheet'
 
 export interface Input { sheet: RunSheet, options: Options }
 export function compare(data: Timetable, input: Input) {
-  const query = search(data, input.options)
+  const query = search(data, input.options, input.sheet)
+  if (data.stations.find(s=>s.id===input.sheet.originId)?.name !== input.sheet.hub)
+    throw RangeError('Boarding station name and ID disagree')
   const decision = optimize(input.sheet,query)
   return {...decision, before:query(finish(input.sheet)), after:query(finish(decision.proposed))}
 }

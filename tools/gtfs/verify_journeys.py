@@ -36,7 +36,7 @@ def clock(t):
     return f'{t // 3600:02}:{t // 60 % 60:02}:{t % 60:02}'
 
 
-def source(names):
+def source(names, origin='Ruggles'):
     with ARCHIVE.open('rb') as f:
         check(hashlib.file_digest(f, 'sha256').hexdigest() == SHA, 'Unexpected feed')
     with zipfile.ZipFile(ARCHIVE) as z:
@@ -63,7 +63,7 @@ def source(names):
 
         stops = {r['stop_id']: r for _, r in rows('stops')}
         parents = {k: v['stop_name'] for k, v in stops.items() if v['location_type'] == '1'
-                   and v['stop_name'] in names | {'Ruggles', 'Downtown Crossing'}}
+                   and v['stop_name'] in names | {origin, 'Downtown Crossing'}}
         check(len(parents) == len(names) + 2, 'Ambiguous station')
         platforms = {k: parents[r['parent_station']] for k, r in stops.items()
                      if r['parent_station'] in parents and r['location_type'] == '0'}
@@ -94,10 +94,10 @@ def source(names):
             a = start['stop_id']
             if start['pickup_type'] not in ('', '0'):
                 continue
-            if route == 'Red':
+            if route == 'Red' and origin != 'South Station':
                 if a not in rules or platforms[a] != 'Downtown Crossing':
                     continue
-            elif platforms[a] != 'Ruggles':
+            elif platforms[a] != origin:
                 continue
             dep = seconds(start['departure_time'])
             if not 17 * 3600 <= dep <= 91800:
@@ -117,7 +117,7 @@ def source(names):
                                start['pickup_type'], end['drop_off_type'],
                                start['timepoint'], end['timepoint']]
                 if name in names:
-                    if route == 'Red':
+                    if route == 'Red' and origin != 'South Station':
                         red.append((name, leg))
                     else:
                         paths[name].append((leg,))
@@ -144,16 +144,16 @@ console.log(JSON.stringify(Object.fromEntries(reports)))
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js]))
 
 
-def raw_result(paths, ready, rules, extra):
+def raw_result(paths, ready, rules, extra, deadline=DEADLINE):
     choices = [p for p in paths if len(p) == 1 or
                p[1][4] - p[0][5] >= rules[p[1][2]] + extra * 60]
     eligible = [p for p in choices if p[0][4] >= ready]
     best = min(eligible, key=lambda p: (p[-1][5], len(p), -p[0][4], ids(p)), default=None)
     if best is None:
         return 'No eligible departure', None
-    if best[-1][5] > DEADLINE:
+    if best[-1][5] > deadline:
         return 'Misses deadline', best
-    robust = any(p[0][4] >= ready + 300 and p[-1][5] <= DEADLINE for p in eligible)
+    robust = any(p[0][4] >= ready + 300 and p[-1][5] <= deadline for p in eligible)
     return ('Fits' if robust else 'Tight'), best
 
 
