@@ -54,6 +54,12 @@ Browser checks use desktop Chrome at 1280 px and 375 px widths. Physical phones 
 
 Schedule data provided by MassDOT · MBTA Winter 2027 D · Independent planning estimate. The [Python importer](tools/gtfs/prepare.py) produced the [bundled subset](public/data/manifest.json). See the [data notice](public/data/NOTICE.txt) and [developer agreement](https://www.mass.gov/doc/developers-license-agreement-11132009/download).
 
-Built with React, TypeScript and Vite. OpenAI Codex assisted with ideation, transit research, planning, implementation, debugging, automated testing and documentation. The app calculates results locally using timetable data and explicit rules.
+Built with React, TypeScript and Vite. OpenAI Codex authored much of the application, test suite and documentation, and assisted extensively with ideation, transit research, planning, debugging and verification. The app calculates results locally using timetable data and explicit rules.
+
+## Review the evidence
+
+- [Local acceptance matrix](evidence/release-check.md) and [judge walkthrough](docs/demo.md) cover the verified features and remaining human and publication checks.
+- [20-case timetable review](evidence/journey-review.md) links the source rows and independent verification command. Rebuilding that evidence requires the pinned ZIP.
+- [Performance and keyboard checks](evidence/browser-review.md) include raw timings and the test environment. After building, stop preview and run `node tools/measure.mjs` with port 4173 free and stable Chrome installed.
 
 [Product requirements](docs/PRD.md) · [Implementation plan](docs/implementation-plan.md) · [Development log](docs/development-log.md)
