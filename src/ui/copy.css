@@ -1,0 +1,4 @@
+.copy { margin: 12px 0 }
+.copy textarea { display: block; width: 100%; margin-top: 12px; font: inherit }
+.copy small { display: block; color: var(--muted); margin-top: 8px; line-height: 1.5 }
+.change .actions { margin-top: 12px }

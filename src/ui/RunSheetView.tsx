@@ -9,6 +9,8 @@ import { Editor, Settings } from './Editor'
 import { Journey } from './Journey'
 import { simulate } from '../domain/overrun'
 import { Overrun } from './Overrun'
+import { runSheetText } from '../domain/export'
+import { CopySheet } from './CopySheet'
 
 const calendar = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
@@ -16,6 +18,7 @@ const calendar = new Intl.DateTimeFormat('en-US', {
 
 export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [sheet,setSheet] = useState(sample)
+  const [previous,setPrevious] = useState<RunSheet>()
   const [options,setOptions] = useState<Options>(defaults)
   const [clock,setClock] = useState(false)
   const [dialog,setDialog] = useState('')
@@ -45,6 +48,22 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const close = ()=>setDialog('')
   function chooseDelay(minutes:number) { setDelay(minutes);setPreview(undefined) }
   function showPlan(on:boolean) { setCompare(on);chooseDelay(0) }
+  function replaceSheet(next:RunSheet, undo?:RunSheet) {
+    setSheet(next)
+    setPrevious(undo)
+    showPlan(false)
+    close()
+  }
+  function resetExample() {
+    replaceSheet(sample)
+    setOptions(defaults)
+    setClock(false)
+    setList(false)
+    setSort(false)
+    setSelected('place-SB-0189')
+  }
+  const ready = !error && !dialog && preview===undefined && !!plan?.before.known
+  const canCopy = ready && (compare || !plan?.changed || previous)
   return <>
     <header>
       <div className="masthead">
@@ -70,6 +89,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           <h1>{sheet.event}</h1>
         </div>
         <div className="actions">
+          <button onClick={resetExample}>Reset example</button>
           <button disabled={!data} onClick={()=>setDialog('settings')}>Journey settings</button>
           <button className="primary" disabled={!plan} onClick={()=>showPlan(!compare)}>
             {compare?'Back to original':'Compare agendas'}
@@ -109,6 +129,10 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
                 'No legal order improves on this agenda, including the ten-minute stress test.'}</p>
               <small>{plan.examined} valid {plan.examined===1?'order':'orders'} · Equal weight per station</small>
             </>}
+            {previous&&<div className="actions">
+              <button onClick={()=>replaceSheet(previous)}>Undo applied agenda</button>
+            </div>}
+            {canCopy&&!compare&&<CopySheet key={String(clock)} text={runSheetText(sheet,options,clock,0)}/>}
           </section>
           {compare&&plan&&<section className="compare">
             <h2>Agenda comparison</h2>
@@ -116,6 +140,9 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             <Timeline title="Original" sheet={sheet} clock={clock}/>
             <Timeline title="Proposed" sheet={plan.proposed} clock={clock}/>
             <p>{plan.pairs} reversed activity {plan.pairs===1?'pair':'pairs'}. Anyone leaving after the required program may miss optional activities.</p>
+            {preview!==undefined&&<p>Return to the agenda to apply or copy the proposed times.</p>}
+            {ready&&plan.changed&&<button className="primary" onClick={()=>replaceSheet(plan.proposed,sheet)}>Apply proposed agenda</button>}
+            {canCopy&&<CopySheet key={delay+String(clock)} text={runSheetText(plan.proposed,options,clock,delay)}/>}
           </section>}
           <details className="source">
             <summary>About this example and its sources</summary>
@@ -161,7 +188,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
         </div>
       </div>
     </main>
-    {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>{setSheet(s);showPlan(false);close()}}/>}
+    {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>replaceSheet(s)}/>}
     {dialog==='settings'&&data&&<Settings data={data} options={options} close={close} save={o=>{setOptions(o);setPreview(undefined);close()}}/>}
   </>
 }

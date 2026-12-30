@@ -18,7 +18,7 @@ function Dialog({ title, close, children, save, error }: Close & {
       <div className="bar"><h2 id="modal-title">{title}</h2><button type="button" onClick={close}>Cancel</button></div>
       {children}
       <div className="save">
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{error} Results reflect the last saved inputs. Copy is paused until you save or cancel.</p>}
         <button className="primary" disabled={!!error}>Save changes</button>
       </div>
     </form>
