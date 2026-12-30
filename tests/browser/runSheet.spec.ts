@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+
+test('the run sheet works on first load with only local resources', async ({ page, baseURL }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => {
+    if (new URL(route.request().url()).origin === baseURL) return route.continue()
+    errors.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wednesday project showcase')
+  await expect(page.getByText('January 13, 2027')).toBeVisible()
+  await expect(page.getByRole('row')).toHaveCount(6)
+  await expect(page.getByRole('row', { name: /8:40 PM Networking Optional 30 min/ })).toBeVisible()
+  await expect(page.getByText('9:20 PM', { exact: true })).toHaveCount(2)
+  await page.keyboard.press('Tab')
+  const clock = page.getByRole('button', { name: '24-hour clock' })
+  await expect(clock).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(clock).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('row', { name: /21:10 Awards/ })).toBeVisible()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText(/schedule data provided by MassDOT/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.reload()
+  await expect(clock).toHaveAttribute('aria-pressed', 'false')
+  expect(errors).toEqual([])
+})

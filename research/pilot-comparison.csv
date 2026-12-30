@@ -1,0 +1,17 @@
+station,baseline_arrival_2120_release,revised_arrival_2050_release,baseline_trip_ids,revised_trip_ids
+Stoughton,miss,21:39,,BaseSouthWeekday-877281-6329
+Needham Heights,miss,22:02,,BaseSouthWeekday-877251-6429
+Braintree,miss,21:47,,79951507+80151916
+Forest Hills,21:44,21:13,79951735,79951730
+Oak Grove,21:57,21:30,79951512,79951507
+Harvard,21:55,21:31,79951512+80151805,79951507+80151803
+Back Bay,21:35,21:07,79951512,79951507
+North Station,21:43,21:16,79951512,79951507
+Malden Center,21:54,21:27,79951512,79951507
+Canton Junction,22:08,21:28,BaseSouthWeekday-877188-6037,BaseSouthWeekday-877281-6329
+Providence,miss,miss,,
+Attleboro,miss,miss,,
+Quincy Center,22:10,21:40,79951512+80151919,79951507+80151916
+Central,21:51,21:27,79951512+80151805,79951507+80151803
+Forge Park/495,miss,miss,,
+West Roxbury,miss,21:43,,BaseSouthWeekday-877251-6429

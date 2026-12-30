@@ -1,0 +1,8 @@
+case_id,service_date,timezone,trip_id,origin_stop,boarding_time,destination_stop,arrival_time,timepoint,source_table,check
+BOS01,2027-01-13,America/New_York,BaseSouthWeekday-877281-6329,NEC-2265-01,21:08:00,SB-0189-S,21:39:00,1,stop_times.txt,Stoughton
+BOS02,2027-01-13,America/New_York,BaseSouthWeekday-877251-6429,NEC-2265-01,21:28:00,NB-0137-S,22:02:00,1,stop_times.txt,Needham Heights
+BOS03a,2027-01-13,America/New_York,79951507,70011,21:04:00,70021,21:12:00,0,stop_times.txt,Orange to Downtown Crossing
+BOS03b,2027-01-13,America/New_York,80151916,70077,21:20:00,70105,21:47:00,0,stop_times.txt,Red to Braintree after minimum 204 seconds from 70021
+CAL01a,2027-01-13,America/Los_Angeles,522,70172,17:59:00,70262,18:20:00,1,stop_times.txt,Palo Alto to San Jose Diridon
+CAL01b,2027-01-13,America/Los_Angeles,822,70262,18:23:00,70322,19:11:00,1,stop_times.txt,San Jose Diridon to Gilroy
+CAL02,2027-01-13,America/Los_Angeles,148,70172,17:44:00,70262,18:13:00,1,stop_times.txt,Earlier service for longer transfer
