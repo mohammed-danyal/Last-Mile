@@ -1,0 +1,49 @@
+service_date,origin,release,access_min,deadline,extra_min,destination,raw_expected,engine_observed,trip_ids,stop_times_rows,arrival
+2027-01-16,Back Bay,20:50:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,20:50:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239339-3239349,22:57:00
+2027-01-16,Back Bay,20:50:00,10,22:15:00,0,Braintree,Fits,Fits,79921759+79361317,25967-25970 / 12529-12538,21:43:00
+2027-01-16,Back Bay,20:50:00,10,22:15:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,21:20:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,21:20:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239339-3239349,22:57:00
+2027-01-16,Back Bay,21:20:00,10,22:15:00,0,Braintree,Tight,Tight,79921970+79361319,30187-30190 / 12565-12574,22:07:00
+2027-01-16,Back Bay,21:20:00,10,22:15:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:13:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:13:00,10,22:57:00,0,Needham Heights,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:13:00,10,22:57:00,0,Braintree,Misses deadline,Misses deadline,79922030+79361324,31387-31390 / 12655-12664,23:09:00
+2027-01-16,Back Bay,22:13:00,10,22:57:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:14:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:14:00,10,22:57:00,0,Needham Heights,No eligible departure,No eligible departure,,,
+2027-01-16,Back Bay,22:14:00,10,22:57:00,0,Braintree,Misses deadline,Misses deadline,79922030+79361324,31387-31390 / 12655-12664,23:09:00
+2027-01-16,Back Bay,22:14:00,10,22:57:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,20:50:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,20:50:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239338-3239349,22:57:00
+2027-01-16,South Station,20:50:00,10,22:15:00,0,Braintree,Fits,Fits,79361316,12512-12520,21:31:00
+2027-01-16,South Station,20:50:00,10,22:15:00,0,Forge Park/495,Misses deadline,Misses deadline,FallWKNDBaseLstops-876476-7517,3239277-3239295,23:08:00
+2027-01-16,South Station,21:20:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,21:20:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239338-3239349,22:57:00
+2027-01-16,South Station,21:20:00,10,22:15:00,0,Braintree,Fits,Fits,79361318,12548-12556,21:55:00
+2027-01-16,South Station,21:20:00,10,22:15:00,0,Forge Park/495,Misses deadline,Misses deadline,FallWKNDBaseLstops-876476-7517,3239277-3239295,23:08:00
+2027-01-16,South Station,22:13:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,22:13:00,10,22:57:00,0,Needham Heights,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,22:13:00,10,22:57:00,0,Braintree,Fits,Fits,79361323,12638-12646,22:56:00
+2027-01-16,South Station,22:13:00,10,22:57:00,0,Forge Park/495,Misses deadline,Misses deadline,FallWKNDBaseLstops-876498-7519,3239446-3239464,25:08:00
+2027-01-16,South Station,22:14:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,22:14:00,10,22:57:00,0,Needham Heights,No eligible departure,No eligible departure,,,
+2027-01-16,South Station,22:14:00,10,22:57:00,0,Braintree,Fits,Fits,79361323,12638-12646,22:56:00
+2027-01-16,South Station,22:14:00,10,22:57:00,0,Forge Park/495,Misses deadline,Misses deadline,FallWKNDBaseLstops-876498-7519,3239446-3239464,25:08:00
+2027-01-16,Ruggles,20:50:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,20:50:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239340-3239349,22:57:00
+2027-01-16,Ruggles,20:50:00,10,22:15:00,0,Braintree,Fits,Fits,79921759+79361317,25965-25970 / 12529-12538,21:43:00
+2027-01-16,Ruggles,20:50:00,10,22:15:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,21:20:00,10,22:15:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,21:20:00,10,22:15:00,0,Needham Heights,Misses deadline,Misses deadline,FallWKNDBaseLstops-876481-6815,3239340-3239349,22:57:00
+2027-01-16,Ruggles,21:20:00,10,22:15:00,0,Braintree,Misses deadline,Misses deadline,79922061+79361320,32005-32010 / 12583-12592,22:19:00
+2027-01-16,Ruggles,21:20:00,10,22:15:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,22:13:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,22:13:00,10,22:57:00,0,Needham Heights,Tight,Tight,FallWKNDBaseLstops-876481-6815,3239340-3239349,22:57:00
+2027-01-16,Ruggles,22:13:00,10,22:57:00,0,Braintree,Misses deadline,Misses deadline,79922030+79361324,31385-31390 / 12655-12664,23:09:00
+2027-01-16,Ruggles,22:13:00,10,22:57:00,0,Forge Park/495,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,22:14:00,10,22:57:00,0,Stoughton,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,22:14:00,10,22:57:00,0,Needham Heights,No eligible departure,No eligible departure,,,
+2027-01-16,Ruggles,22:14:00,10,22:57:00,0,Braintree,Misses deadline,Misses deadline,79922030+79361324,31385-31390 / 12655-12664,23:09:00
+2027-01-16,Ruggles,22:14:00,10,22:57:00,0,Forge Park/495,No eligible departure,No eligible departure,,,

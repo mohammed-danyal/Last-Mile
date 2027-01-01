@@ -1,2 +1,4 @@
 public/data/rides.json -text
 public/data/manifest.json text eol=lf
+public/data/2027-01-16/rides.json -text
+public/data/2027-01-16/manifest.json text eol=lf

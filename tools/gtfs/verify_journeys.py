@@ -16,6 +16,7 @@ from pathlib import Path
 ARCHIVE = Path('research/snapshots/mbta-winter-2027-d.zip')
 SHA = 'a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde'
 DAY = '20270113'
+SATURDAY = '20270116'
 DEADLINE = 22 * 3600 + 15 * 60
 ROUTES = {'Orange', 'Red', 'CR-Franklin', 'CR-Needham', 'CR-Providence'}
 BOUNDARIES = [('Stoughton', 1258, '21:39'), ('Stoughton', 1259, 'miss'),
@@ -36,7 +37,7 @@ def clock(t):
     return f'{t // 3600:02}:{t // 60 % 60:02}:{t % 60:02}'
 
 
-def source(names, origin='Ruggles'):
+def source(names, origin='Ruggles', day=DAY):
     with ARCHIVE.open('rb') as f:
         check(hashlib.file_digest(f, 'sha256').hexdigest() == SHA, 'Unexpected feed')
     with zipfile.ZipFile(ARCHIVE) as z:
@@ -46,19 +47,24 @@ def source(names, origin='Ruggles'):
                     f, encoding='utf-8-sig', newline='')), 2)
 
         _, info = next(rows('feed_info'))
-        check(info['feed_start_date'] <= DAY <= info['feed_end_date'], info)
+        check(info['feed_start_date'] <= day <= info['feed_end_date'], info)
         check({r['agency_timezone'] for _, r in rows('agency')} == {'America/New_York'}, 'Zone')
-        check(date.fromisoformat(DAY).weekday() == 2, 'Expected Wednesday')
+        weekday, expected_counts = {
+            DAY: ('wednesday', (20, 16681, 1083)),
+            SATURDAY: ('saturday', (15, 12260, 784)),
+        }[day]
+        check(date.fromisoformat(day).weekday() == {'wednesday': 2, 'saturday': 5}[weekday], day)
         services = {r['service_id']: n for n, r in rows('calendar')
-                    if r['wednesday'] == '1' and r['start_date'] <= DAY <= r['end_date']}
-        # The pinned Wednesday has no overrides. Fail if that premise changes.
-        check(not any(r['date'] == DAY for _, r in rows('calendar_dates')), 'Calendar exception')
+                    if r[weekday] == '1' and r['start_date'] <= day <= r['end_date']}
+        # Both pinned days have zero exceptions. Independently verify this
+        # premise before using calendar row numbers as service evidence.
+        check(not any(r['date'] == day for _, r in rows('calendar_dates')), 'Calendar exception')
         route_ids = {r['route_id'] for _, r in rows('routes')}
         check(ROUTES <= route_ids, 'Missing route')
         active = {r['trip_id']: (n, r) for n, r in rows('trips') if r['service_id'] in services}
         trips = {k: v for k, v in active.items() if v[1]['route_id'] in ROUTES}
         counts = len(services), len(active), len(trips)
-        check(counts == (20, 16681, 1083), counts)
+        check(counts == expected_counts, counts)
         print(info['feed_version'], info['feed_start_date'], info['feed_end_date'], counts)
 
         stops = {r['stop_id']: r for _, r in rows('stops')}
@@ -67,6 +73,7 @@ def source(names, origin='Ruggles'):
         check(len(parents) == len(names) + 2, 'Ambiguous station')
         platforms = {k: parents[r['parent_station']] for k, r in stops.items()
                      if r['parent_station'] in parents and r['location_type'] == '0'}
+        check(set(platforms.values()) == set(parents.values()), 'Missing platform')
         rules = {}
         for n, r in rows('transfers'):
             a, b = r['from_stop_id'], r['to_stop_id']
@@ -127,7 +134,16 @@ def source(names, origin='Ruggles'):
         for name, last in red:
             if last[4] - first[5] >= rules[last[2]]:
                 paths[name].append((first, last))
-    check(set(paths) == names, 'Unsupported station')
+    absent = set()
+    if day == SATURDAY:
+        absent.add('Stoughton')
+        if origin != 'South Station':
+            absent.add('Forge Park/495')
+        check(not any(platforms[r['stop_id']] == 'Stoughton'
+                      for visits in calls.values() for _, r in visits), 'Unexpected Stoughton call')
+    check(set(paths) == names - absent, 'Unexpected raw station coverage')
+    for name in names & absent:
+        paths[name] = []
     return paths, ledger, rules
 
 

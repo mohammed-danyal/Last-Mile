@@ -10,6 +10,25 @@ Dan requested a planner for a real event location and schedule. The [original Bo
 
 The pilot remains bounded by the verified MBTA timetable. No arbitrary-address routing, live delay forecast or attendance prediction is implied.
 
+## D3a · Saturday data verification
+
+**The planner still uses January 13.** January 16, 2027 is a separate [Saturday asset](../public/data/2027-01-16/manifest.json) for importer and engine checks. The date selector, browser integrity pins and offline cache for Saturday remain pending. Schedule data provided by MassDOT · [MBTA Winter 2027 D notice](../public/data/2027-01-16/NOTICE.txt).
+
+The [pinned ZIP](../research/city-selection.md) covers December 21, 2026 through April 3, 2027. Both dates have zero matching calendar exceptions. The importer applies additions and removals after checking the service interval and weekday. Only the two audited dates are accepted. A second reader checks raw CSV rows independently of the importer and verifies the absence of exceptions on both dates.
+
+| Service date | Active services | All trips | Five-route trips | Ride segments | Ruggles 21:20 | Ruggles 20:50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Wed Jan 13 | 20 | 16,681 | 1,083 | 1,868 | 9/16 | 13/16 |
+| Sat Jan 16 | 15 | 12,260 | 784 | 1,393 | 8/16 | 9/16 |
+
+Both releases allow ten minutes to board, no extra transfer time and a 22:15 arrival deadline. The [Saturday audit](../evidence/saturday-checks.csv) records 48 selected comparisons from 184 checks across all three boarding stations and four scenarios. Row references count the header as row 1.
+
+- Wednesday train 6429 leaves Ruggles at 21:28 and reaches Needham Heights at 22:02. Saturday's next train after 21:00 is 6815 at 22:23, arriving at 22:57. See Saturday calendar row 59, trips row 102643 and stop_times rows 3239340 and 3239349, platforms NEC-2265-01 and NB-0137-S. With a 22:57 deadline, release at 22:13 is tight. At 22:14 no eligible departure remains.
+- Stoughton has no Saturday calls on the modeled routes. Forge Park/495 has a modeled evening path only from South Station. These known gaps appear in the Saturday manifest under `noScheduledPath`. The engine keeps the stations in the denominator and reports **No eligible departure**. An unexpected gap or missing platform fails verification. Unmodeled connections remain outside the search.
+- Saturday Orange trip 79921966 runs from Ruggles at 24:00 to Oak Grove around 24:25, physically on Sunday. See calendar row 107, trips row 114230 and stop_times rows 30105 and 30119. The asset preserves 86,400 and 87,900 seconds on Saturday's service clock. It contains 172 ride segments departing at or after 24:00. Sunday service is excluded.
+
+With the pinned ZIP and Python 3.12, run `python -B -X utf8 tools/gtfs/prepare.py --date 2027-01-16` and `python -B -X utf8 tools/gtfs/verify_origins.py --date 2027-01-16` from the repository root. The audit requires Node 24. Omitting the date keeps both commands on the Wednesday reference. The [Python tests](../tests/python/test_prepare.py) rebuild both assets in temporary storage and compare their bytes against the checked-in files.
+
 ## D2b · Start with a blank event
 
 Open `/` to plan for **January 13, 2027**. The timetable loads first. No origin, activities, timing assumptions or destinations are selected, and no comparison runs until you submit valid inputs. **Open example** leads to `/?demo`. **New event** starts over. Copy before leaving the plan because edits live only in the tab.

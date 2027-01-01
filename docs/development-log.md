@@ -146,3 +146,14 @@ The [custom browser checks](../tests/browser/custom.spec.ts) exercised blank inp
 Ran `python -B -m unittest discover -s tests/python -v` with Python 3.12 and `$env:LAST_MILE_REUSE_DEV='1'; npm.cmd run check`. Both exited 0. Python 6/6 including the frozen rebuild, Vitest 40/40, TypeScript and production build passed. Chrome passed 32 workflows in 1.0 minute. The two production-only cache checks skipped on dev and passed on preview. The Ruggles example retained 9/16 → 13/16 and 8/16 → 12/16 at +10.
 
 Desktop Chrome at 1280 px (dev) and 375 px (preview) only. No physical phone, screen reader or participant trial. Custom scenarios used the published MassDOT / MBTA Winter 2027 D timetable for January 13 in Boston. No other dates or live service were tested. Edits remain in memory. Local milestone only.
+
+## D3a · Second pinned service day
+
+Jan 1, 2027 · Codex parameterized the importer and independent raw reader, added the [Saturday asset](../public/data/2027-01-16/manifest.json) and checked service gaps and overnight rows. The local archive matched SHA-256 `a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde`. Schedule data provided by MassDOT · MBTA Winter 2027 D. [Source rows and reproduction](dynamic-planner.md#d3a--saturday-data-verification).
+
+- `python -B -X utf8 tools/gtfs/prepare.py --date 2027-01-16` produced 1,393 rides, 27,447 gzip bytes. Saturday rides SHA-256 `c178cb35cd40395cb23bcaaf9ed39ba26c27f60e27066b26a1a7eb3b2730a5d7`, manifest `449a871020f0505283848a3b68dae2794389185cb055e7cca8f43516dfa8146d`.
+- `python -B -X utf8 tools/gtfs/verify_origins.py --date 2027-01-16` passed 184/184 station comparisons against raw CSV. Ruggles 8/16 → 9/16, Back Bay 9/16 → 9/16, South Station 6/14 → 6/14 at 21:20 → 20:50. Verified the 22:23 Needham departure boundary and the 24:00 Orange trip. No unknown stations.
+- `python -B -X utf8 tools/gtfs/verify_journeys.py` passed all 20 Wednesday cases with 45 distinct legs and 9/16 → 13/16, 12/16 at +10. `python -B -X utf8 tools/gtfs/verify_origins.py` passed all 180 Wednesday station checks. Existing evidence was unchanged.
+- `python -B -X utf8 -m unittest discover -s tests/python -v` passed 7/7 including both byte-for-byte rebuilds. `npm.cmd test` passed 40/40. `npm.cmd run build` passed and both output pairs matched their source hashes. January 13 rides remained `902c1b9e5365cc922e66b0a02854bcee7ae47606400c2e1857215d6276b9e8c5`.
+
+Data and engine checks only. No browser workflow was changed or rerun. Saturday selection, browser verification and offline loading remain pending. No live travel or attendance validation. Local commit only.

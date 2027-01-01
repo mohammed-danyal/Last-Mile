@@ -15,6 +15,13 @@ SOURCE = ROOT / 'research/snapshots/mbta-winter-2027-d.zip'
 DIGEST = 'a21264e080294e9515cc8ef5a1953a3534eec7c5cae65d8843ea6f27c379efde'
 OUT = ROOT / 'public/data'
 DAY = date(2027, 1, 13)
+SATURDAY = date(2027, 1, 16)
+# Frozen feed invariants, after calendar exceptions. Never infer a new day
+# from the weekday of a previously checked one.
+COUNTS = {
+    DAY: (20, 16681, 1083, 1868),
+    SATURDAY: (15, 12260, 784, 1393),
+}
 ROUTES = {'Orange', 'Red', 'CR-Needham', 'CR-Providence', 'CR-Franklin'}
 HUB, CHANGE = 'place-rugg', 'place-dwnxg'
 BACK_BAY, SOUTH = 'place-bbsta', 'place-sstat'
@@ -28,6 +35,16 @@ ORIGINS = {
     BACK_BAY: [HUB] + [s for s in DESTINATIONS if s != BACK_BAY],
     SOUTH: [HUB] + [s for s in DESTINATIONS if s not in
                     ('place-ogmnl', 'place-north', 'place-mlmnl')],
+}
+# In scope, but no path in the selected service window. Keep these stations
+# in the denominator. A missing station, platform or unexpected gap is an error.
+NO_SERVICE = {
+    DAY: {},
+    SATURDAY: {
+        HUB: {'place-SB-0189', 'place-FB-0303'},
+        BACK_BAY: {'place-SB-0189', 'place-FB-0303'},
+        SOUTH: {'place-SB-0189'},
+    },
 }
 
 
@@ -136,23 +153,26 @@ def geometry(z, segments, stops):
     return paths
 
 
-def process(z):
+def process(z, day=DAY):
     info = next(read(z, 'feed_info'))
-    key = DAY.strftime('%Y%m%d')
+    key = day.strftime('%Y%m%d')
     require(info['feed_start_date'] <= key <= info['feed_end_date'], 'Day outside feed')
+    require(day in COUNTS, 'Unverified service date')
     require({a['agency_timezone'] for a in read(z, 'agency')} == {'America/New_York'}, 'Timezone')
     require(ROUTES <= {r['route_id'] for r in read(z, 'routes')}, 'Missing routes')
-    active = services(read(z, 'calendar'), read(z, 'calendar_dates'), DAY)
+    active = services(read(z, 'calendar'), read(z, 'calendar_dates'), day)
     day_trips = [r for r in read(z, 'trips') if r['service_id'] in active]
     trips = {r['trip_id']: r for r in day_trips if r['route_id'] in ROUTES}
     counts = dict(services=len(active), trips=len(day_trips), pilotTrips=len(trips))
-    require(counts == dict(services=20, trips=16681, pilotTrips=1083), str(counts))
+    require((len(active), len(day_trips), len(trips)) == COUNTS[day][:3], str(counts))
+    require({r['route_id'] for r in trips.values()} == ROUTES, 'Missing active route')
     stops = {s['stop_id']: s for s in read(z, 'stops')}
     parents = {k: v['parent_station'] for k, v in stops.items()}
     stations = [dict(id=k, name=stops[k]['stop_name'], xy=coordinate(stops[k], 'stop_'),
                      children=sorted(p for p in stops if parents[p] == k and
                                      stops[p]['location_type'] in ('', '0')))
                 for k in [HUB, CHANGE, *DESTINATIONS, SOUTH]]
+    require(all(s['children'] for s in stations), 'Missing station platforms')
     calls = defaultdict(list)
     # The pinned file has unquoted trip IDs in column one. Filter before decoding
     # the remaining three million rows, then parse selected lines as CSV.
@@ -176,25 +196,34 @@ def process(z):
         reachable = {r['dest'] for r in rides if parents[r['origin']] == origin}
         if CHANGE in reachable:
             reachable.update(r['dest'] for r in rides if parents[r['origin']] == CHANGE)
-        require(reachable - {CHANGE} == set(expected), 'Coverage mismatch at ' + origin)
+        served = set(expected) - NO_SERVICE[day].get(origin, set())
+        require(reachable - {CHANGE} == served, 'Coverage mismatch at ' + origin)
     counts['rides'] = len(rides)
-    return (dict(date=DAY.isoformat(), stations=stations,
+    require(len(rides) == COUNTS[day][3], 'Unexpected ride count')
+    return (dict(date=day.isoformat(), stations=stations,
                  origins=[dict(id=k, destinations=v) for k, v in ORIGINS.items()],
                  rides=sorted(rides, key=lambda r: (r['dep'], r['trip'], r['arr'])),
                  transfers=transfer_rules(read(z, 'transfers')), paths=geometry(z, segments, stops)),
             dict(schemaVersion=2, sourceHash=DIGEST, sourceUrl='https://cdn.mbta.com/MBTA_GTFS.zip',
-                 downloaded='2026-12-30', version=info['feed_version'], date=DAY.isoformat(),
+                 downloaded='2026-12-30', version=info['feed_version'], date=day.isoformat(),
                  timezone='America/New_York', routes=sorted(ROUTES), counts=counts,
                  origins={k:len(v) for k,v in ORIGINS.items()},
                  coverage='Ruggles and Back Bay direct or Orange to Red at Downtown Crossing. South Station direct only.',
                  credit='Schedule data provided by MassDOT · MBTA Winter 2027 D'))
 
 
-def build(source, out):
+def build(source, out=None, day=DAY):
+    require(day in COUNTS, 'Unverified service date')
+    if out is None:
+        out = OUT if day == DAY else OUT / day.isoformat()
+    other = OUT if day != DAY else OUT / SATURDAY.isoformat()
+    require(out.resolve() != other.resolve(), 'Refusing to overwrite another service date')
     with source.open('rb') as file:
         require(hashlib.file_digest(file, 'sha256').hexdigest() == DIGEST, 'Unexpected ZIP checksum')
     with zipfile.ZipFile(source) as z:
-        data, manifest = process(z)
+        data, manifest = process(z, day)
+    if NO_SERVICE[day]:
+        manifest['noScheduledPath'] = {k: sorted(v) for k, v in NO_SERVICE[day].items()}
     raw = json.dumps(data, separators=(',', ':'), sort_keys=True).encode()
     manifest['dataHash'] = hashlib.sha256(raw).hexdigest()
     manifest['gzipBytes'] = len(gzip.compress(raw, mtime=0))
@@ -207,6 +236,7 @@ def build(source, out):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
     cli.add_argument('--source', type=Path, default=SOURCE)
-    cli.add_argument('--out', type=Path, default=OUT)
+    cli.add_argument('--date', type=date.fromisoformat, choices=tuple(COUNTS), default=DAY)
+    cli.add_argument('--out', type=Path)
     args = cli.parse_args()
-    build(args.source, args.out)
+    build(args.source, args.out, args.date)
