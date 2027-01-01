@@ -14,10 +14,7 @@ import { Overrun } from './Overrun'
 import { runSheetText } from '../domain/export'
 import { CopySheet } from './CopySheet'
 import { OfflineNote } from './OfflineNote'
-
-const calendar = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric',
-})
+import { dateLabel } from './loadSchedule'
 
 export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const sheetHeading = useRef<HTMLHeadingElement>(null)
@@ -33,7 +30,9 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [preview,setPreview] = useState<number>()
   const [delay,setDelay] = useState(0)
   const [selected,setSelected] = useState(demo?'place-SB-0189':'')
-  const {plan,error,data,retry} = usePlan(input)
+  const [draftDate,setDraftDate] = useState('')
+  const day = input?.sheet.serviceDate ?? draftDate
+  const {plan,error,data,directory,retry} = usePlan(input,day)
   const query = useMemo(()=>data && input && search(data,input.options,input.sheet),[data,input])
   const header = (
     <header>
@@ -54,8 +53,8 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const sources = (
     <details className="source">
       <summary>Timetable sources and limitations</summary>
-      {import.meta.env.PROD&&data&&<OfflineNote/>}
-      <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
+      {import.meta.env.PROD&&(!day||data)&&<OfflineNote/>}
+      <p>Frozen schedules for January 13 and 16, 2027 · Boston time. After midnight (+1), only trips on the selected service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
       <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
         Independent planning estimate. <a href="https://www.mass.gov/doc/developers-license-agreement-11132009/download">Data terms</a> · <a href="https://www.mbta.com/trip-planner">Check your trip</a>.</p>
     </details>
@@ -68,7 +67,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
     {header}
     <main className="creation">
       {warning}
-      <NewEvent data={data} blocked={!!error} start={next=>{
+      <NewEvent data={data} day={draftDate} chooseDate={setDraftDate} blocked={!!error} start={next=>{
         setInput(next)
         setSelected(Object.keys(next.options.weights)[0]!)
         window.scrollTo(0,0)
@@ -125,13 +124,13 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
         <div>
           <div className="context">
             <span className="label">{sheet===sample?'Example event':'Event plan'}</span>
-            <time dateTime={sheet.serviceDate}>{calendar.format(new Date(sheet.serviceDate))}</time>
+            <time dateTime={sheet.serviceDate}>{dateLabel(sheet.serviceDate)}</time>
           </div>
           <small className="basis">Published timetable · {demo?'Illustrative rider groups':'Selected destinations'} · Boston</small>
           <h1>{sheet.event}</h1>
           <div className="event-location">
             <span>{sheet.venue&&<>{sheet.venue} · </>}Board at <b>{sheet.hub}</b></span>
-            <button disabled={!data} onClick={()=>setDialog('location')}>Edit event &amp; location</button>
+            <button disabled={!directory} onClick={()=>setDialog('location')}>Edit event &amp; location</button>
           </div>
         </div>
         <div className="actions">
@@ -232,7 +231,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
       </div>
     </main>
     {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>replaceSheet(s)}/>}
-    {dialog==='location'&&data&&<EventLocation data={data} sheet={sheet} options={options} close={close} save={updateLocation}/>}
+    {dialog==='location'&&directory&&<EventLocation data={directory} sheet={sheet} options={options} close={close} save={updateLocation}/>}
     {dialog==='settings'&&data&&<Settings data={data} originId={originId} options={options} close={close} save={o=>{setInput({sheet,options:o});setPreview(undefined);close()}}/>}
   </>
 }

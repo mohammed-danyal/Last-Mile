@@ -10,9 +10,28 @@ Dan requested a planner for a real event location and schedule. The [original Bo
 
 The pilot remains bounded by the verified MBTA timetable. No arbitrary-address routing, live delay forecast or attendance prediction is implied.
 
+## D3b · Choose a service day
+
+Start at `/` and choose **Wednesday, January 13** or **Saturday, January 16, 2027**. Other dates are unavailable. **Edit event & location** changes the date of a saved plan. **Open example** and **Reset example** use Wednesday. All times use Boston local time.
+
+Both days have the same supported station lists. Changing only the date preserves the event, booking, activity constraints, boarding station, destinations and time allowances. The app clears the release preview and overrun. Saving starts a fresh timetable check and recalculates the original and proposed orders. **Copy run sheet** uses the selected service date even when a deadline extends past midnight.
+
+The [date registry](../src/domain/snapshot.json) pins each manifest and rides file separately. The app checks the requested date against both files. While a switch is pending, the old calculation, map and copy action are unavailable. On failure, reconnect and select **Retry schedule** or explicitly choose the other date. The production service worker installs both timetables together. Wait for **Available offline** under **Timetable sources and limitations** before disconnecting. Reload clears the current event.
+
+### Compare the same trip on both dates
+
+For a simple overnight test, start at 22:10 with two required activities of 10 and 40 minutes. Board at Ruggles, allow 30 minutes to reach the platform, add zero transfer minutes and select only Canton Junction. Set arrival by 00:24 the next day.
+
+| Service date | Train | Departure | Arrival | Result |
+| --- | --- | --- | --- | --- |
+| January 13 | 6041 | 00:03 +1 | 00:25 +1 | Misses by one minute |
+| January 16 | 6519 | 00:03 +1 | 00:24 +1 | Meets the deadline |
+
+Both departures belong to the selected service day. The engine does not include the following day's regular schedule. The [browser tests](../tests/browser/dates.spec.ts) exercise the overnight case offline and compare an earlier recital with three destinations. [Unit checks](../tests/unit/serviceDates.test.ts) cover the supported station lists, mismatched dates, unsupported origin and Saturday train boundaries.
+
 ## D3a · Saturday data verification
 
-**The planner still uses January 13.** January 16, 2027 is a separate [Saturday asset](../public/data/2027-01-16/manifest.json) for importer and engine checks. The date selector, browser integrity pins and offline cache for Saturday remain pending. Schedule data provided by MassDOT · [MBTA Winter 2027 D notice](../public/data/2027-01-16/NOTICE.txt).
+January 16, 2027 has a separate [Saturday asset](../public/data/2027-01-16/manifest.json). Schedule data provided by MassDOT · [MBTA Winter 2027 D notice](../public/data/2027-01-16/NOTICE.txt).
 
 The [pinned ZIP](../research/city-selection.md) covers December 21, 2026 through April 3, 2027. Both dates have zero matching calendar exceptions. The importer applies additions and removals after checking the service interval and weekday. Only the two audited dates are accepted. A second reader checks raw CSV rows independently of the importer and verifies the absence of exceptions on both dates.
 
@@ -31,7 +50,7 @@ With the pinned ZIP and Python 3.12, run `python -B -X utf8 tools/gtfs/prepare.p
 
 ## D2b · Start with a blank event
 
-Open `/` to plan for **January 13, 2027**. The timetable loads first. No origin, activities, timing assumptions or destinations are selected, and no comparison runs until you submit valid inputs. **Open example** leads to `/?demo`. **New event** starts over. Copy before leaving the plan because edits live only in the tab.
+Open `/` and select a date to load its timetable. No origin, activities, timing assumptions or destinations are selected, and no comparison runs until you submit valid inputs. **Open example** leads to `/?demo`. **New event** starts over. Copy before leaving the plan because edits live only in the tab.
 
 1. Enter the public event and venue names. Select one of the three boarding stations. The venue label goes on the run sheet. The station determines available trips. Switching stations during setup clears destination selections and the transfer field.
 2. Set the booking start and add 2–8 named activities. Their whole-minute durations determine the end. Keep the entire booking between 17:00 and 23:00. Mark at least one activity required. Use fixed starts, **Must follow**, the arrow buttons and **Remove** to establish a valid original order. Removing a step also removes references to it.
@@ -40,7 +59,7 @@ Open `/` to plan for **January 13, 2027**. The timetable loads first. No origin,
 
 ### Reproduce a custom comparison
 
-The [browser test](../tests/browser/custom.spec.ts) creates **Harbor Sessions** at **Pier Hall**, boarding at South Station. Set 8 minutes to board, arrival by 22:00 and select Stoughton and Braintree. Start at 20:00.
+The [browser test](../tests/browser/custom.spec.ts) creates **Harbor Sessions** at **Pier Hall** on January 13, boarding at South Station. Set 8 minutes to board, arrival by 22:00 and select Stoughton and Braintree. Start at 20:00.
 
 | Activity | Minutes | Constraint |
 | --- | ---: | --- |

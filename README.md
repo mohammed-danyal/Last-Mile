@@ -20,13 +20,13 @@ Open [the local production preview](http://127.0.0.1:4173/). No account, API key
 
 ## Plan your event
 
-The planner opens blank. The timetable covers **January 13, 2027 in Boston**. Enter a public event name and venue, then choose where people board. The venue is a label. Include the walk to the platform in **Minutes to board**.
+The planner opens blank. Choose **Wednesday, January 13** or **Saturday, January 16, 2027** in Boston. These are the only two verified service dates. Enter a public event name and venue, then choose where people board. The venue is a label. Include the walk to the platform in **Minutes to board**.
 
 1. Enter a booking start. Add 2–8 activities in order, with names and durations. Mark at least one required. Use **Fixed start** or **Must follow** for constraints. The durations set the booking end.
 2. Enter your travel allowances and arrival deadline. Select the destination stations that matter to your audience.
 3. Choose **Plan event**, then **Compare agendas**. Inspect the train times before you **Copy run sheet**. Use **Edit agenda**, **Edit event & location** or **Journey settings** to revise the plan.
 
-The [boarding station guide](docs/dynamic-planner.md) lists the supported paths. Coverage is specific to each station. Review destination changes before saving, especially when comparing venues for a particular audience.
+Use **Edit event & location** to compare the same booking on the other date. Changing the date preserves the activities, constraints, destinations and travel settings. A covered destination can have no eligible departure, as happens with Stoughton on Saturday. Switching the boarding station can change the supported destinations. See the [station and date guide](docs/dynamic-planner.md).
 
 ## Reproduce the decision
 
@@ -48,9 +48,9 @@ Each selected destination counts once. Unknowns are excluded. These are schedule
 
 The [journey search](src/domain/journeys.ts) checks eligible platform departures and transfer minimums to the second. The [agenda optimizer](src/domain/agenda.ts) evaluates legal orders of 2–8 blocks in a browser worker. It favors on-time coverage, then coverage at +10 minutes, then fewer reversed activity pairs. The [independent comparison](research/pilot-comparison.csv) supplies test expectations only.
 
-**Scope.** January 13, 2027, Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count. Ruggles and Back Bay include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. South Station uses direct Red Line and selected commuter rail trips only. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
+**Scope.** Both frozen timetables use Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count, including its after-midnight trips marked +1. Ruggles and Back Bay include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. South Station uses direct Red Line and selected commuter rail trips only. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
 
-**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **Timetable sources and limitations**. Offline reload requires service worker support and retained browser storage. Edits stay in memory. Copy before reloading or choosing **New event**. Reload returns to the blank form at `/` or the original example at `/?demo`. Copy includes the event, venue, boarding station, activities, times and assumptions, so use public names. Destination selections and counts stay out of the export.
+**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **Timetable sources and limitations**. Both dates are cached together. Offline reload requires service worker support and retained browser storage. If a file fails verification, reconnect and choose **Retry schedule**. Edits stay in memory. Copy before reloading or choosing **New event**. Reload returns to the blank form at `/` or the original Wednesday example at `/?demo`. Copy includes the event, venue, boarding station, activities, times and assumptions, so use public names. Destination selections and counts stay out of the export.
 
 ## Verify and develop
 
@@ -62,7 +62,7 @@ Browser checks use desktop Chrome at 1280 px and 375 px widths. Physical phones 
 
 ## Credits and project record
 
-Schedule data provided by MassDOT · MBTA Winter 2027 D · Independent planning estimate. The [Python importer](tools/gtfs/prepare.py) produced the [bundled subset](public/data/manifest.json). See the [data notice](public/data/NOTICE.txt) and [developer agreement](https://www.mass.gov/doc/developers-license-agreement-11132009/download).
+Schedule data provided by MassDOT · MBTA Winter 2027 D · Independent planning estimate. The [Python importer](tools/gtfs/prepare.py) produced the [Wednesday](public/data/manifest.json) and [Saturday](public/data/2027-01-16/manifest.json) subsets. See the [data notice](public/data/NOTICE.txt) and [developer agreement](https://www.mass.gov/doc/developers-license-agreement-11132009/download).
 
 Built with React, TypeScript and Vite. OpenAI Codex authored much of the application, test suite and documentation, and assisted extensively with ideation, transit research, planning, debugging and verification. The app calculates results locally using timetable data and explicit rules.
 

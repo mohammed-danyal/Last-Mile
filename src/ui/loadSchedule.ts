@@ -1,10 +1,17 @@
-import snapshot from '../domain/snapshot.json'
+import snapshots from '../domain/snapshot.json'
 import type { Timetable } from '../domain/journeys'
 
+export const serviceDates = Object.keys(snapshots)
+export const dateLabel = (day:string) => new Intl.DateTimeFormat('en-US', {
+  timeZone:'UTC', month:'long', day:'numeric', year:'numeric',
+}).format(new Date(day))
+
 // Pin both files independently so even a rehashed replacement bundle fails.
-export async function loadSchedule(signal: AbortSignal, retry: boolean): Promise<Timetable> {
-  async function verified(name: keyof typeof snapshot) {
-    const response = await fetch('/data/'+name+'.json'+(retry?'?repair=1':''), {
+export async function loadSchedule(day:string, signal: AbortSignal, retry: boolean): Promise<Timetable> {
+  if (!serviceDates.includes(day)) throw RangeError('Unsupported service date')
+  const snapshot = snapshots[day as keyof typeof snapshots]
+  async function verified(name: 'manifest'|'rides') {
+    const response = await fetch('/'+snapshot.folder+name+'.json'+(retry?'?repair=1':''), {
       signal, cache: retry ? 'reload' : 'no-cache',
     })
     if (!response.ok) throw Error('Missing schedule')
@@ -15,7 +22,7 @@ export async function loadSchedule(signal: AbortSignal, retry: boolean): Promise
     return JSON.parse(new TextDecoder().decode(bytes))
   }
   const [manifest, data] = await Promise.all([verified('manifest'), verified('rides')])
-  if (manifest.schemaVersion !== 2 || manifest.date !== '2027-01-13' || data.date !== manifest.date ||
+  if (manifest.schemaVersion !== 2 || manifest.date !== day || data.date !== day ||
       data.origins.length !== Object.keys(manifest.origins).length ||
       data.origins.some((o:Timetable['origins'][number])=>o.destinations.length!==manifest.origins[o.id]) ||
       manifest.timezone !== 'America/New_York' || manifest.dataHash !== snapshot.rides ||

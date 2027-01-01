@@ -3,14 +3,14 @@ import { validate } from '../domain/agenda'
 import { boardingStations, destinations, directOnly, type Timetable } from '../domain/journeys'
 import { displayTime, type Activity, type RunSheet } from '../domain/runSheet'
 import type { Input } from '../worker/plan'
-import { ActivityFields, DestinationFields, parseTime } from './Editor'
+import { ActivityFields, DateField, DestinationFields, parseTime } from './Editor'
 
 function validMinutes(value:string, max:number) {
   return value!=='' && Number.isInteger(+value) && +value>=0 && +value<=max
 }
 
-export function NewEvent({data,blocked,start}:{
-  data?:Timetable, blocked:boolean, start:(input:Input)=>void
+export function NewEvent({data,day,chooseDate,blocked,start}:{
+  data?:Timetable, day:string, chooseDate:(day:string)=>void, blocked:boolean, start:(input:Input)=>void
 }) {
   const [event,setEvent] = useState('')
   const [venue,setVenue] = useState('')
@@ -35,7 +35,8 @@ export function NewEvent({data,blocked,start}:{
     originId:origin.id, hub:origin.name, startMin, activities,
   }
   const agendaError = booking && sheet ? validate(sheet) : ''
-  const issue = blocked ? 'Retry the timetable before continuing.' :
+  const issue = !day ? 'Choose an event date.' :
+    blocked ? 'Retry the timetable or choose another date.' :
     !data ? 'Loading the timetable…' :
     !event.trim() ? 'Enter an event name.' :
     !venue.trim() ? 'Enter a venue name.' :
@@ -49,7 +50,7 @@ export function NewEvent({data,blocked,start}:{
   return <>
     <div className="title">
       <div className="context"><span className="label">Boston time</span>
-        <time dateTime="2027-01-13">January 13, 2027 only</time>
+        <span>January 13 or 16, 2027</span>
       </div>
       <h1>Plan a new event</h1>
       <p>See which stations are reachable after the required activities. Compare agendas within the same booking.</p>
@@ -66,14 +67,15 @@ export function NewEvent({data,blocked,start}:{
             <h2>Event and location</h2>
             <div className="event-fields">
               <label>Event name<input required maxLength={80} value={event} onChange={e=>setEvent(e.target.value)}/></label>
+              <DateField day={day} choose={chooseDate}/>
               <label>Venue name<input required maxLength={80} value={venue} onChange={e=>setVenue(e.target.value)}/></label>
               <label>Boarding station<select required disabled={!data} value={originId}
                 onChange={e=>{setOrigin(e.target.value);setIds([]);setExtra('')}}>
-                <option value="">Choose a station</option>
+                <option value="">{!day?'Choose a date first':!data?'Awaiting schedule':'Choose a station'}</option>
                 {origins.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
               </select></label>
             </div>
-            <p>The venue appears on the run sheet. Only the listed stations are supported. Changing stations clears your destination choices.</p>
+            <p>The venue appears on the run sheet. Only Ruggles, Back Bay and South Station are supported. Changing stations clears your destination choices.</p>
           </section>
           <section>
             <h2>Agenda <span>· 5 PM to 11 PM</span></h2>

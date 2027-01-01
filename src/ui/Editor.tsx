@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { validate } from '../domain/agenda'
 import { displayTime, rowsFor, type RunSheet, type Activity } from '../domain/runSheet'
 import { boardingStations, destinations, directOnly, type Timetable, type Options } from '../domain/journeys'
+import { dateLabel, serviceDates } from './loadSchedule'
 
 type Close = { close: () => void }
 function Dialog({ title, close, children, save, error }: Close & {
@@ -97,13 +98,26 @@ export function ActivityFields({items,set,creating=false}:{
   </>
 }
 
-export type EventDetails = Pick<RunSheet,'event'|'venue'|'hub'|'originId'>
+export function DateField({day,choose}:{day:string,choose:(day:string)=>void}) {
+  return <label>Event date
+    <select required value={day} onChange={e=>choose(e.target.value)}>
+      <option value="" disabled>Choose a date</option>
+      {serviceDates.map(date=><option key={date} value={date}>
+        {new Date(date).toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})}, {dateLabel(date)}
+      </option>)}
+    </select>
+    <small className="basis">Frozen Boston schedules only. Other dates are unavailable.</small>
+  </label>
+}
+
+export type EventDetails = Pick<RunSheet,'event'|'venue'|'hub'|'originId'|'serviceDate'>
 
 export function EventLocation({data,sheet,options,save,close}: Close & {
   data:Timetable, sheet:RunSheet, options:Options, save:(details:EventDetails, options:Options)=>void
 }) {
   const [event,setEvent] = useState(sheet.event)
   const [venue,setVenue] = useState(sheet.venue??'')
+  const [serviceDate,setServiceDate] = useState(sheet.serviceDate)
   const [originId,setOrigin] = useState(sheet.originId)
   const [useAll,setUseAll] = useState(false)
   const origins = boardingStations(data)
@@ -115,16 +129,18 @@ export function EventLocation({data,sheet,options,save,close}: Close & {
   const removed = selected.filter(s=>!available.includes(s))
   const next = !custom || useAll ? available : selected.filter(s=>available.includes(s))
   const error = !event.trim() ? 'Enter an event name.' :
+    !serviceDates.includes(serviceDate) ? 'Choose a supported event date.' :
     !next.length ? 'No selected destinations remain. Choose all supported destinations or another station.' : ''
 
   function commit() {
     const weights = next.length===available.length ? {} : Object.fromEntries(next.map(s=>[s.id,1]))
-    save({event:event.trim(),venue:venue.trim()||undefined,originId,hub:origin.name},
+    save({event:event.trim(),venue:venue.trim()||undefined,originId,hub:origin.name,serviceDate},
       {...options,weights,extra:directOnly(originId)?0:options.extra})
   }
   return <Dialog title="Event and location" close={close} error={error} save={commit}>
     <div className="event-fields">
       <label>Event name<input required maxLength={80} value={event} onChange={e=>setEvent(e.target.value)}/></label>
+      <DateField day={serviceDate} choose={setServiceDate}/>
       <label>Venue name (optional)<input maxLength={80} value={venue} onChange={e=>setVenue(e.target.value)}/></label>
       <label>Boarding station<select value={originId} onChange={e=>{setOrigin(e.target.value);setUseAll(false)}}>
         {origins.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
@@ -154,7 +170,7 @@ export function Settings({data, originId, options, save, close}: Close & {
   const error = !ids.length?'Choose at least one destination.':draft.cutoff<1080 || draft.cutoff>1530?'Choose a deadline from 6 PM to 1:30 AM the next day.':''
   return <Dialog title="Journey settings" close={close} error={error}
     save={()=>save({...draft,weights:Object.fromEntries(ids.map(k=>[k,1]))})}>
-    <p>Boston time · Jan 13, 2027. After midnight, only trips on this service day count.</p>
+    <p>Boston time · {dateLabel(data.date)}. After midnight, only trips on this service day count.</p>
     <div className="fields">
       <label>Minutes to board<input type="number" min="0" max="30" required value={draft.access} onChange={e=>setDraft({...draft,access:+e.target.value})}/></label>
       <label>Arrive by<input type="time" required value={displayTime(draft.cutoff%1440,true)}

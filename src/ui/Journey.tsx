@@ -14,7 +14,7 @@ export function Journey({origin, result, ready, clock, deadline}: { origin:strin
     {state==='Tight'&&<p>Five minutes later, no trip in scope meets the deadline.</p>}
     {state==='Unknown'&&<p>Incomplete station or transfer data. Excluded from coverage.</p>}
     {missed&&<p className="warning">Missed the {time(missed.first.dep)} {missed.first.number?'train '+missed.first.number:missed.first.route+' Line departure'} by {Math.ceil((ready-missed.first.dep)/60)} min.</p>}
-    {state==='No eligible departure'&&<p>No later eligible departure in this sample. Other routes may exist.</p>}
+    {state==='No eligible departure'&&<p>This station is covered, but no eligible departure remains on the selected timetable. Other routes may exist.</p>}
     {state==='Misses deadline'&&<p>The earliest remaining arrival is after the deadline.</p>}
     {trip&&<ol>
       {leg(trip.first,origin)}

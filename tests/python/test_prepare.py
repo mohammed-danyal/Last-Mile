@@ -53,7 +53,7 @@ class PrepareTest(unittest.TestCase):
     def test_published_subset(self):
         manifest = json.loads((gt.OUT / 'manifest.json').read_bytes())
         raw = (gt.OUT / 'rides.json').read_bytes()
-        pins = json.loads((gt.ROOT / 'src/domain/snapshot.json').read_bytes())
+        pins = json.loads((gt.ROOT / 'src/domain/snapshot.json').read_bytes())['2027-01-13']
         self.assertEqual(hashlib.sha256((gt.OUT / 'manifest.json').read_bytes()).hexdigest(), pins['manifest'])
         self.assertEqual(hashlib.sha256(raw).hexdigest(), pins['rides'])
         self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest['dataHash'])
@@ -85,6 +85,9 @@ class PrepareTest(unittest.TestCase):
                          '449a871020f0505283848a3b68dae2794389185cb055e7cca8f43516dfa8146d')
         manifest = json.loads(meta)
         raw = (folder / 'rides.json').read_bytes()
+        pins = json.loads((gt.ROOT / 'src/domain/snapshot.json').read_bytes())['2027-01-16']
+        self.assertEqual(pins['manifest'], hashlib.sha256(meta).hexdigest())
+        self.assertEqual(pins['rides'], manifest['dataHash'])
         self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest['dataHash'])
         data = json.loads(raw)
         self.assertEqual(data['date'], '2027-01-16')

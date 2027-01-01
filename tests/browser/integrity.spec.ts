@@ -108,8 +108,9 @@ test('a broken upgrade preserves the working cache and a good upgrade retires it
       res.setHeader('Content-Type','application/javascript')
       return res.end(worker.replace(/^const version = .*/, 'const version = "'+release+'"'))
     }
-    if (path==='/data/rides.json' && release==='broken') return res.end('damaged')
-    if (/^\/(index\.html|(?:data|assets)\/[\w.-]+)$/.test(path)) return res.end(readFileSync('dist'+path))
+    if ((path==='/data/2027-01-16/rides.json' && release==='brokenSaturday') ||
+        (path==='/data/rides.json' && release==='broken')) return res.end('damaged')
+    if (/^\/(index\.html|(?:data(?:\/2027-01-16)?|assets)\/[\w.-]+)$/.test(path)) return res.end(readFileSync('dist'+path))
     res.writeHead(404).end()
   })
   server.listen(0,'127.0.0.1')
@@ -139,6 +140,9 @@ test('a broken upgrade preserves the working cache and a good upgrade retires it
     release='broken'
     expect(await upgrade()).toBe('redundant')
     expect(await page.evaluate(async()=>(await (await fetch('/data/rides.json')).json()).rides.length)).toBe(1868)
+    release='brokenSaturday'
+    expect(await upgrade()).toBe('redundant')
+    expect(await page.evaluate(async()=>(await (await fetch('/data/2027-01-16/rides.json')).json()).rides.length)).toBe(1393)
     release='second'
     expect(await upgrade()).toBe('installed')
     await page.close()

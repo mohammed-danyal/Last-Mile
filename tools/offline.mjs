@@ -3,15 +3,23 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
 const digest = bytes => createHash('sha256').update(bytes).digest()
 const pins = JSON.parse(readFileSync('src/domain/snapshot.json','utf8'))
-const files = ['index.html','data/NOTICE.txt','data/manifest.json','data/rides.json',
-  ...readdirSync('dist/assets').sort().map(name=>'assets/'+name)]
 const integrity = {}
-for (const path of files) {
+function include(path, pin) {
   const hash = digest(readFileSync('dist/'+path))
-  const pin = Object.keys(pins).find(name=>path==='data/'+name+'.json')
-  if (pin && pins[pin]!==hash.toString('hex')) throw Error('Unverified production file '+path)
+  if (pin !== undefined && pin!==hash.toString('hex')) throw Error('Unverified production file '+path)
   integrity['/'+path] = 'sha256-'+hash.toString('base64')
 }
+include('index.html')
+for (const [day, snapshot] of Object.entries(pins)) {
+  for (const name of ['manifest','rides']) {
+    const path = snapshot.folder+name+'.json'
+    if (!snapshot[name] || JSON.parse(readFileSync('dist/'+path,'utf8')).date !== day)
+      throw Error('Missing pin or incorrect service date for '+path)
+    include(path,snapshot[name])
+  }
+  include(snapshot.folder+'NOTICE.txt')
+}
+for (const name of readdirSync('dist/assets').sort()) include('assets/'+name)
 const code = readFileSync('tools/service-worker.js','utf8')
 const index = JSON.stringify(integrity)
 const version = digest(index+code).toString('hex')

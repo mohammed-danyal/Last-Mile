@@ -10,7 +10,9 @@ test('blank event through constrained comparison and public run sheet',async({pa
   const plan = button('Plan event')
   const station = page.getByRole('combobox',{name:'Boarding station'})
   const sample = /Wednesday project showcase|Welcome|Keynote|Project demos|Networking|Awards/i
-  await expect(station).toBeEnabled()
+  const date = page.getByRole('combobox',{name:'Event date'})
+  await expect(date).toHaveValue('')
+  await expect(station).toBeDisabled()
   await expect(station).toHaveValue('')
   await expect(page.locator('fieldset,.choices input,.score,.station')).toHaveCount(0)
   await expect(page.locator('body')).not.toContainText(sample)
@@ -19,6 +21,8 @@ test('blank event through constrained comparison and public run sheet',async({pa
   await expect(button('Copy run sheet')).toHaveCount(0)
   await page.screenshot({path:info.outputPath('blank.png'),fullPage:true})
 
+  await date.selectOption('2027-01-13')
+  await expect(station).toBeEnabled()
   await field('Event name').fill('    ')
   await field('Venue name').fill('Pier Hall')
   await station.selectOption({label:'Back Bay'})
@@ -100,7 +104,8 @@ test('Back Bay requires explicit allowances and accepts a next-day deadline',asy
   await page.goto('/')
   await page.getByLabel('Event name').fill('Print workshop')
   await page.getByLabel('Venue name').fill('Studio Eight')
-  await page.getByRole('combobox').selectOption({label:'Back Bay'})
+  await page.getByRole('combobox',{name:'Event date'}).selectOption('2027-01-13')
+  await page.getByRole('combobox',{name:'Boarding station'}).selectOption({label:'Back Bay'})
   await page.getByLabel('Booking starts').fill('19:00')
   for (const title of ['Cut blocks','Press prints']) {
     await page.getByText('+ Add activity').click()
