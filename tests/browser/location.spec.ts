@@ -4,7 +4,7 @@ test('change venue and boarding station, check times and export, then restore th
   const errors:string[] = []
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:undefined}))
-  await page.goto('/')
+  await page.goto('/?demo')
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
   const edit = 'Edit event & location'
   const save = 'Save changes'
@@ -77,7 +77,7 @@ test('change venue and boarding station, check times and export, then restore th
 })
 
 test('custom destinations cannot become a different group silently',async({page})=>{
-  await page.goto('/')
+  await page.goto('/?demo')
   const click = (name:string)=>page.getByRole('button',{name,exact:true}).click()
   const save = 'Save changes'
   const edit = 'Edit event & location'

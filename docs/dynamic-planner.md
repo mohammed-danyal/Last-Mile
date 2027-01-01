@@ -10,6 +10,27 @@ Dan requested a planner for a real event location and schedule. The [original Bo
 
 The pilot remains bounded by the verified MBTA timetable. No arbitrary-address routing, live delay forecast or attendance prediction is implied.
 
+## D2b · Start with a blank event
+
+Open `/` to plan for **January 13, 2027**. The timetable loads first. No origin, activities, timing assumptions or destinations are selected, and no comparison runs until you submit valid inputs. **Open example** leads to `/?demo`. **New event** starts over. Copy before leaving the plan because edits live only in the tab.
+
+1. Enter the public event and venue names. Select one of the three boarding stations. The venue label goes on the run sheet. The station determines available trips. Switching stations during setup clears destination selections and the transfer field.
+2. Set the booking start and add 2–8 named activities. Their whole-minute durations determine the end. Keep the entire booking between 17:00 and 23:00. Mark at least one activity required. Use fixed starts, **Must follow**, the arrow buttons and **Remove** to establish a valid original order. Removing a step also removes references to it.
+3. Enter 0–30 minutes to reach the platform and an arrival deadline from 18:00 through 01:30 the next day. At Ruggles or Back Bay, explicitly allow 0–10 extra minutes for transfers. Choose at least one supported destination. Each counts once.
+4. Choose **Plan event**. The original order and proposed order use the same station, destinations, booking and travel assumptions. **Compare agendas** shows the proposal and its copy action. If the order already wins, you can copy it immediately. Editing after creation uses the existing dialogs.
+
+### Reproduce a custom comparison
+
+The [browser test](../tests/browser/custom.spec.ts) creates **Harbor Sessions** at **Pier Hall**, boarding at South Station. Set 8 minutes to board, arrival by 22:00 and select Stoughton and Braintree. Start at 20:00.
+
+| Activity | Minutes | Constraint |
+| --- | ---: | --- |
+| Sound check | 10 | Required, fixed at 20:00 |
+| Gallery walk | 15 | Optional |
+| Live set | 40 | Required, after Sound check |
+
+The original release at 21:05 puts riders at the platform at 21:13. Only Braintree fits. Moving Live set ahead of Gallery walk gives a 20:50 release and a 20:58 platform arrival, two minutes before train 6329 to Stoughton. Both stations fit and the venue still closes at 21:05. The copied proposal contains public agenda and boarding details. It omits the selected audience list and counts. This is a constructed test, with no measured attendance.
+
 ## D2a · Adapt the existing plan
 
 Choose **Edit event & location** to name the event, add an optional venue and select a boarding station. The venue appears on the copied agenda. The boarding station drives the calculation, while the organizer supplies the time to reach it. **Journey settings** controls the walk allowance, deadline and destinations. The extra transfer field applies only at Ruggles and Back Bay. Switching to South Station clears it.

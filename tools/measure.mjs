@@ -33,7 +33,7 @@ async function openPage() {
     window.loaded = window.measureUntil(
       ()=>document.querySelector('.score')?.textContent==='9/16 → 13/16',0)
   })
-  await page.goto('http://127.0.0.1:4173/')
+  await page.goto('http://127.0.0.1:4173/?demo')
   return page
 }
 

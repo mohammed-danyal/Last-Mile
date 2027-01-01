@@ -4,7 +4,7 @@
 
 In the Wednesday showcase, moving awards ahead of optional networking ends the required program at **8:50 PM**. The room still closes at **9:20 PM**. Someone leaving after awards may miss networking.
 
-## Run the demo
+## Run the planner
 
 Use Git, Node.js 24 and npm 11. Tested on Windows with Node 24.14.1 and npm 11.11.0. In PowerShell, use `npm.cmd` as shown. On macOS or Linux, use `npm`.
 
@@ -18,15 +18,19 @@ npm.cmd run preview
 
 Open [the local production preview](http://127.0.0.1:4173/). No account, API key, Python installation or raw feed download is needed. Stop the server with Ctrl+C.
 
-## Adapt the example
+## Plan your event
 
-Choose **Edit event & location**. Name the event, optionally name the venue and select the station where attendees board. The venue is a label. Set the walk and boarding allowance, arrival deadline and supported destinations in **Journey settings**. Use **Edit agenda** to adjust the time and program. The current interface starts from the sample on January 13, 2027. **Reset example** restores the Ruggles case.
+The planner opens blank. The timetable covers **January 13, 2027 in Boston**. Enter a public event name and venue, then choose where people board. The venue is a label. Include the walk to the platform in **Minutes to board**.
+
+1. Enter a booking start. Add 2–8 activities in order, with names and durations. Mark at least one required. Use **Fixed start** or **Must follow** for constraints. The durations set the booking end.
+2. Enter your travel allowances and arrival deadline. Select the destination stations that matter to your audience.
+3. Choose **Plan event**, then **Compare agendas**. Inspect the train times before you **Copy run sheet**. Use **Edit agenda**, **Edit event & location** or **Journey settings** to revise the plan.
 
 The [boarding station guide](docs/dynamic-planner.md) lists the supported paths. Coverage is specific to each station. Review destination changes before saving, especially when comparing venues for a particular audience.
 
 ## Reproduce the decision
 
-1. Open **Wednesday project showcase** with the default 10 minutes to board, 10:15 PM destination deadline and zero extra transfer time.
+1. Choose **Open example** or [open the local showcase](http://127.0.0.1:4173/?demo). **Wednesday project showcase** uses 10 minutes to board, a 10:15 PM destination deadline and zero extra transfer time.
 2. Select **Compare agendas**. The proposal moves awards to 8:40 PM and networking to 8:50 PM. Stoughton, Needham Heights, West Roxbury and Braintree gain qualifying trips. Providence, Attleboro and Forge Park/495 still miss the deadline.
 3. Choose **+10** under **What if we run late?** The proposed group reaches Ruggles at 9:10 PM, two minutes after the 9:08 PM Stoughton train. Keeping all activities at full length would also exceed the booking by ten minutes.
 4. Return to **+0**. Select Braintree on the map or list to inspect the transfer. Try **Apply proposed agenda**, **Undo applied agenda** or **Reset example**.
@@ -46,7 +50,7 @@ The [journey search](src/domain/journeys.ts) checks eligible platform departures
 
 **Scope.** January 13, 2027, Boston local time. Events run between 5 PM and 11 PM. Arrival deadlines range from 6 PM to 1:30 AM the next day. Only the selected service day's trips count. Ruggles and Back Bay include direct Orange Line and selected Needham, Franklin and Providence/Stoughton rail trips, plus one Orange-to-Red transfer at Downtown Crossing. South Station uses direct Red Line and selected commuter rail trips only. Times may be approximate. Other connections, final walks, accessibility and live disruptions are outside the model. [Check your trip with MBTA](https://www.mbta.com/trip-planner).
 
-**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **Timetable sources and limitations**. Offline reload requires service worker support and retained browser storage. Edits stay in memory and reload restores the example. Copy includes the event, venue, boarding station, activities, times and assumptions, so use public names. Destination selections and counts stay out of the export.
+**Offline and privacy.** Load the production build online first using localhost, loopback or HTTPS. Wait for “Available offline” under **Timetable sources and limitations**. Offline reload requires service worker support and retained browser storage. Edits stay in memory. Copy before reloading or choosing **New event**. Reload returns to the blank form at `/` or the original example at `/?demo`. Copy includes the event, venue, boarding station, activities, times and assumptions, so use public names. Destination selections and counts stay out of the export.
 
 ## Verify and develop
 

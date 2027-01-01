@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('stress both agendas without changing the booking', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?demo')
   const score = page.getByRole('status')
   await expect(score).toHaveText('9/16 → 13/16')
   await page.getByText('Compare agendas').click()

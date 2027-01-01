@@ -18,7 +18,7 @@ async function tabTo(page: Page, target: Locator) {
 
 test('keyboard focus survives dialogs, preview, apply and undo with the map hidden',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.addStyleTag({content:'.map { display:none !important }'})
   const button = (name:string)=>page.getByRole('button',{name,exact:true})
   const enter = ()=>page.keyboard.press('Enter')
@@ -60,7 +60,7 @@ test('keyboard focus survives dialogs, preview, apply and undo with the map hidd
 })
 
 test('comparison and dialogs reflow on narrow screens and with enlarged text',async({page})=>{
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.getByText('Compare agendas').click()
   await page.getByRole('button',{name:/Simulate .10 min/}).click()
   await page.getByText('List',{exact:true}).click()
@@ -87,7 +87,7 @@ test('comparison and dialogs reflow on narrow screens and with enlarged text',as
 })
 
 test('rapid slider changes keep list, details and map on the same minute',async({page})=>{
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.getByText('Compare agendas').click()
   await page.getByText('List',{exact:true}).click()
   const slider = page.getByRole('slider')

@@ -14,7 +14,7 @@ export function OfflineNote() {
           })
         }
         await navigator.serviceWorker.ready
-        if (active) setNote('Available offline on this device. Reloading restores the example agenda.')
+        if (active) setNote('Available offline on this device. Reloading clears your edits.')
       } catch {
         if (active) setNote('Offline storage unavailable. Keep this tab open.')
       }

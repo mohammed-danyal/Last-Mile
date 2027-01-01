@@ -2,6 +2,8 @@ import { useState, useMemo, useRef } from 'react'
 import { defaults, directOnly, feasible, search, type Options } from '../domain/journeys'
 import { displayTime, rowsFor, type RunSheet } from '../domain/runSheet'
 import { finish } from '../domain/agenda'
+import type { Input } from '../worker/plan'
+import { NewEvent } from './NewEvent'
 import { usePlan } from './usePlan'
 import { Timeline } from './Timeline'
 import { StationMap } from './StationMap'
@@ -20,9 +22,9 @@ const calendar = new Intl.DateTimeFormat('en-US', {
 export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const sheetHeading = useRef<HTMLHeadingElement>(null)
   const slider = useRef<HTMLInputElement>(null)
-  const [sheet,setSheet] = useState(sample)
+  const demo = new URLSearchParams(location.search).has('demo')
+  const [input,setInput] = useState<Input|null>(()=>demo ? {sheet:sample,options:defaults} : null)
   const [previous,setPrevious] = useState<RunSheet>()
-  const [options,setOptions] = useState<Options>(defaults)
   const [clock,setClock] = useState(false)
   const [dialog,setDialog] = useState('')
   const [sort,setSort] = useState(false)
@@ -30,12 +32,54 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const [compare,setCompare] = useState(false)
   const [preview,setPreview] = useState<number>()
   const [delay,setDelay] = useState(0)
-  const [selected,setSelected] = useState('place-SB-0189')
-  const input = useMemo(()=>({sheet,options}),[sheet,options])
+  const [selected,setSelected] = useState(demo?'place-SB-0189':'')
   const {plan,error,data,retry} = usePlan(input)
-  const {originId,serviceDate} = sheet
+  const query = useMemo(()=>data && input && search(data,input.options,input.sheet),[data,input])
+  const header = (
+    <header>
+      <div className="masthead">
+        <div className="brand">
+          <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true">
+            <path d="M5 22h9L26 6h9" fill="none" stroke="currentColor" strokeWidth="4" />
+            <circle cx="5" cy="22" r="5" fill="currentColor" />
+            <circle cx="35" cy="6" r="5" fill="#f5bf62" />
+          </svg> Last Mile
+        </div>
+        <span className="location">Boston{input && ' / '+input.sheet.hub}</span>
+        {input&&<button className="toggle" aria-pressed={clock} onClick={()=>setClock(!clock)}>24-hour clock</button>}
+        {input?<a className="nav" href="/">New event</a>:<a className="nav" href="/?demo">Open example</a>}
+      </div>
+    </header>
+  )
+  const sources = (
+    <details className="source">
+      <summary>Timetable sources and limitations</summary>
+      {import.meta.env.PROD&&data&&<OfflineNote/>}
+      <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
+      <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
+        Independent planning estimate. <a href="https://www.mass.gov/doc/developers-license-agreement-11132009/download">Data terms</a> · <a href="https://www.mbta.com/trip-planner">Check your trip</a>.</p>
+    </details>
+  )
+  const warning = error&&<div role="alert">
+    <p>{error} {input?'Your agenda is preserved. Comparison and copy are paused.':'Your entries are preserved. Retry before planning.'}</p>
+    <button onClick={retry}>Retry schedule</button>
+  </div>
+  if (!input) return <>
+    {header}
+    <main className="creation">
+      {warning}
+      <NewEvent data={data} blocked={!!error} start={next=>{
+        setInput(next)
+        setSelected(Object.keys(next.options.weights)[0]!)
+        window.scrollTo(0,0)
+      }}/>
+      {sources}
+    </main>
+  </>
+
+  const {sheet,options} = input
+  const {originId} = sheet
   const direct = directOnly(originId)
-  const query = useMemo(()=>data && search(data,options,{originId,serviceDate}),[data,options,originId,serviceDate])
   const time = (minutes:number)=>displayTime(minutes,clock)
   const active = compare && plan ? plan.proposed : sheet
   const cases = compare && plan && query ? simulate(finish(sheet),finish(plan.proposed),query) : undefined
@@ -53,43 +97,29 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
   const close = ()=>setDialog('')
   function chooseDelay(minutes:number) { setDelay(minutes);setPreview(undefined) }
   function showPlan(on:boolean) { setCompare(on);chooseDelay(0) }
-  function replaceSheet(next:RunSheet, undo?:RunSheet) {
-    setSheet(next)
+  function replaceSheet(next:RunSheet, undo?:RunSheet, settings=options) {
+    setInput({sheet:next,options:settings})
     setPrevious(undo)
     showPlan(false)
     close()
   }
   function resetExample() {
-    replaceSheet(sample)
-    setOptions(defaults)
+    replaceSheet(sample,undefined,defaults)
     setClock(false)
     setList(false)
     setSort(false)
     setSelected('place-SB-0189')
   }
   function updateLocation(details:EventDetails, next:Options) {
-    setSheet({...sheet,...details})
+    setInput({sheet:{...sheet,...details},options:next})
     if (previous) setPrevious({...previous,...details})
-    setOptions(next)
     chooseDelay(0)
     close()
   }
   const ready = !error && !dialog && preview===undefined && !!plan?.before.known
   const canCopy = ready && (compare || !plan?.changed || previous)
   return <>
-    <header>
-      <div className="masthead">
-        <div className="brand">
-          <svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true">
-            <path d="M5 22h9L26 6h9" fill="none" stroke="currentColor" strokeWidth="4" />
-            <circle cx="5" cy="22" r="5" fill="currentColor" />
-            <circle cx="35" cy="6" r="5" fill="#f5bf62" />
-          </svg> Last Mile
-        </div>
-        <span className="location">{sheet.city} / {sheet.hub}</span>
-        <button className="toggle" aria-pressed={clock} onClick={()=>setClock(!clock)}>24-hour clock</button>
-      </div>
-    </header>
+    {header}
     <main>
       <div className="bar title">
         <div>
@@ -97,7 +127,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             <span className="label">{sheet===sample?'Example event':'Event plan'}</span>
             <time dateTime={sheet.serviceDate}>{calendar.format(new Date(sheet.serviceDate))}</time>
           </div>
-          <small className="basis">Published timetable · Illustrative rider groups · Boston</small>
+          <small className="basis">Published timetable · {demo?'Illustrative rider groups':'Selected destinations'} · Boston</small>
           <h1>{sheet.event}</h1>
           <div className="event-location">
             <span>{sheet.venue&&<>{sheet.venue} · </>}Board at <b>{sheet.hub}</b></span>
@@ -105,17 +135,14 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
           </div>
         </div>
         <div className="actions">
-          <button onClick={resetExample}>Reset example</button>
+          {demo&&<button onClick={resetExample}>Reset example</button>}
           <button disabled={!data} onClick={()=>setDialog('settings')}>Journey settings</button>
           <button className="primary" disabled={!plan} onClick={()=>showPlan(!compare)}>
             {compare?'Back to original':'Compare agendas'}
           </button>
         </div>
       </div>
-      {error&&<div role="alert">
-        <p>{error} Your agenda is preserved. Comparison and copy are paused.</p>
-        <button onClick={retry}>Retry schedule</button>
-      </div>}
+      {warning}
       <div className="desk">
         <div className="left">
           <section className="sheet">
@@ -163,13 +190,7 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
             {ready&&plan.changed&&<button className="primary" onClick={()=>{replaceSheet(plan.proposed,sheet);sheetHeading.current?.focus()}}>Apply proposed agenda</button>}
             {canCopy&&<CopySheet key={delay+String(clock)} text={runSheetText(plan.proposed,options,clock,delay)}/>}
           </section>}
-          <details className="source">
-            <summary>Timetable sources and limitations</summary>
-            {import.meta.env.PROD&&data&&<OfflineNote/>}
-            <p>Service on January 13, 2027 · Boston time. After midnight (+1), only trips on this service day count. Coverage counts selected destination stations. No attendance or live predictions.</p>
-            <p>Schedule data provided by MassDOT · <a href="https://github.com/mbta/gtfs-documentation">MBTA Winter 2027 D</a>.
-              Independent planning estimate. <a href="https://www.mass.gov/doc/developers-license-agreement-11132009/download">Data terms</a> · <a href="https://www.mbta.com/trip-planner">Check your trip</a>.</p>
-          </details>
+          {sources}
         </div>
         <div className="right">
           {report&&data&&current&&<section aria-label="Station coverage">
@@ -212,6 +233,6 @@ export function RunSheetView({ sheet: sample }: { sheet: RunSheet }) {
     </main>
     {dialog==='edit'&&<Editor sheet={sheet} close={close} save={s=>replaceSheet(s)}/>}
     {dialog==='location'&&data&&<EventLocation data={data} sheet={sheet} options={options} close={close} save={updateLocation}/>}
-    {dialog==='settings'&&data&&<Settings data={data} originId={originId} options={options} close={close} save={o=>{setOptions(o);setPreview(undefined);close()}}/>}
+    {dialog==='settings'&&data&&<Settings data={data} originId={originId} options={options} close={close} save={o=>{setInput({sheet,options:o});setPreview(undefined);close()}}/>}
   </>
 }

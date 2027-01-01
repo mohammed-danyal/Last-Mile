@@ -26,29 +26,13 @@ function Dialog({ title, close, children, save, error }: Close & {
   </dialog>
 }
 
-function parseTime(value:string) {
+export function parseTime(value:string) {
   const [h,m] = value.split(':')
   return Number(h)*60+Number(m)
 }
 
 export function Editor({sheet, close, save}:Close & {sheet:RunSheet,save:(s:RunSheet)=>void}) {
   const [draft, setDraft] = useState(sheet)
-  const drag = useRef<number | null>(null)
-  const nextId = useRef(1)
-  const items = draft.activities
-  function set(activities:readonly Activity[]) { setDraft({...draft,activities}) }
-  function edit(id:string,patch:Partial<Activity>) {
-    set(items.map(a=>a.id===id ? {...a,...patch} : a))
-  }
-  function move(i:number,dir:number) {
-    const list = items.slice()
-    list.splice(i+dir,0,...list.splice(i,1))
-    set(list)
-  }
-  function add() {
-    while(items.some(a=>a.id==='new'+nextId.current)) nextId.current++
-    set([...items,{id:'new'+nextId.current++,title:'New activity',required:false,durationMin:5}])
-  }
   const end = rowsFor(draft).at(-1)!.end
   const [bookingEnd, setBookingEnd] = useState(rowsFor(sheet).at(-1)!.end)
   const error = validate(draft) || (end!==bookingEnd ? 'Match the activity total to the booking. The current agenda ends at '+displayTime(end,false)+'.' : '')
@@ -59,6 +43,28 @@ export function Editor({sheet, close, save}:Close & {sheet:RunSheet,save:(s:RunS
       <label>Booking ends<input type="time" value={displayTime(bookingEnd,true)}
         onChange={e=>{if(e.target.value)setBookingEnd(parseTime(e.target.value))}} /></label>
     </div>
+    <ActivityFields items={draft.activities} set={activities=>setDraft({...draft,activities})}/>
+  </Dialog>
+}
+
+export function ActivityFields({items,set,creating=false}:{
+  items:readonly Activity[], set:(items:readonly Activity[])=>void, creating?:boolean
+}) {
+  const drag = useRef<number | null>(null)
+  const nextId = useRef(1)
+  function edit(id:string,patch:Partial<Activity>) {
+    set(items.map(a=>a.id===id ? {...a,...patch} : a))
+  }
+  function move(i:number,dir:number) {
+    const list = items.slice()
+    list.splice(i+dir,0,...list.splice(i,1))
+    set(list)
+  }
+  function add() {
+    while(items.some(a=>a.id==='new'+nextId.current)) nextId.current++
+    set([...items,{id:'new'+nextId.current++,title:'',required:false,durationMin:0}])
+  }
+  return <>
     {items.map((a,i)=><fieldset key={a.id}
       onDragOver={e=>e.preventDefault()}
       onDrop={e=>{
@@ -76,19 +82,19 @@ export function Editor({sheet, close, save}:Close & {sheet:RunSheet,save:(s:RunS
       <div className="actions">
         <label><input type="checkbox" checked={a.required} onChange={e=>edit(a.id,{required:e.target.checked})}/> Required</label>
         {a.fixed!==undefined && <button type="button" onClick={()=>edit(a.id,{fixed:undefined})}>Unlock</button>}
-        <button type="button" aria-label={'Move '+a.title+' up'} disabled={!i} onClick={()=>move(i,-1)}>↑</button>
-        <button type="button" aria-label={'Move '+a.title+' down'} disabled={i===items.length-1} onClick={()=>move(i,1)}>↓</button>
-        <button type="button" disabled={items.length<=2} onClick={()=>set(items.filter(item=>item.id!==a.id).map(item=>({...item,after:item.after?.filter(k=>k!==a.id)})))}>Remove</button>
+        <button type="button" aria-label={'Move '+(a.title||'activity '+(i+1))+' up'} disabled={!i} onClick={()=>move(i,-1)}>↑</button>
+        <button type="button" aria-label={'Move '+(a.title||'activity '+(i+1))+' down'} disabled={i===items.length-1} onClick={()=>move(i,1)}>↓</button>
+        <button type="button" disabled={!creating && items.length<=2} onClick={()=>set(items.filter(item=>item.id!==a.id).map(item=>({...item,after:item.after?.filter(k=>k!==a.id)})))}>Remove</button>
       </div>
       <details><summary>Must follow · {a.after?.length || 0}</summary>
         <div className="actions">{items.filter(b=>b.id!==a.id).map(b=><label key={b.id}>
           <input type="checkbox" checked={a.after?.includes(b.id)??false}
-            onChange={e=>edit(a.id,{after:e.target.checked?[...a.after??[],b.id]:a.after?.filter(k=>k!==b.id)})}/>{b.title}
+            onChange={e=>edit(a.id,{after:e.target.checked?[...a.after??[],b.id]:a.after?.filter(k=>k!==b.id)})}/>{b.title||'Unnamed activity'}
         </label>)}</div>
       </details>
     </fieldset>)}
     <button type="button" disabled={items.length>=8} onClick={add}>+ Add activity</button>
-  </Dialog>
+  </>
 }
 
 export type EventDetails = Pick<RunSheet,'event'|'venue'|'hub'|'originId'>
@@ -155,10 +161,18 @@ export function Settings({data, originId, options, save, close}: Close & {
         onChange={e=>{if(e.target.value){const m=parseTime(e.target.value);setDraft({...draft,cutoff:m<1080?m+1440:m})}}}/></label>
       {!directOnly(originId)&&<label>Extra transfer min<input type="number" min="0" max="10" required value={draft.extra} onChange={e=>setDraft({...draft,extra:+e.target.value})}/></label>}
     </div>
+    <DestinationFields stations={stations} ids={ids} setIds={setIds}/>
+  </Dialog>
+}
+
+export function DestinationFields({stations,ids,setIds}:{
+  stations:Timetable['stations'], ids:string[], setIds:(ids:string[])=>void
+}) {
+  return <>
     <div className="bar"><h3>Destinations · {ids.length}</h3>
       <button type="button" onClick={()=>setIds(ids.length===stations.length?[]:stations.map(s=>s.id))}>{ids.length===stations.length?'Clear all':'Select all'}</button></div>
     <div className="choices">{stations.map(s=><label key={s.id}>
       <input type="checkbox" checked={ids.includes(s.id)} onChange={e=>setIds(e.target.checked?[...ids,s.id]:ids.filter(k=>k!==s.id))}/>{s.name}
     </label>)}</div>
-  </Dialog>
+  </>
 }

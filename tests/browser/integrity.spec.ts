@@ -16,7 +16,7 @@ test('missing, wrong-day and damaged schedules fail closed, then retry keeps edi
     }
     return route.continue()
   })
-  await page.goto('/')
+  await page.goto('/?demo')
   const alert = page.getByRole('alert')
   const retry = page.getByText('Retry schedule')
   await expect(alert).toContainText('Schedule unavailable')
@@ -46,7 +46,7 @@ test('a worker failure removes stale comparisons and copy until recovery',async(
       else post.call(this,message,{})
     }
   })
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.getByText('Compare agendas').click()
   await expect(page.getByText('Copy run sheet')).toBeVisible()
   await page.getByText('Journey settings').click()
@@ -68,7 +68,7 @@ test('production repairs damaged cache and runs the complete comparison offline'
     outside.push(route.request().url())
     return route.abort()
   })
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.locator('summary').first().click()
   await expect(page.getByText(/Available offline/)).toBeVisible()
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)

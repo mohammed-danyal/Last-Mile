@@ -4,7 +4,7 @@ const button = (page:Page, name:string) => page.getByRole('button',{name,exact:t
 
 test('apply and undo preserve a custom agenda, then reset restores all example inputs', async ({page})=>{
   const click = (name:string) => button(page,name).click()
-  await page.goto('/')
+  await page.goto('/?demo')
   await click('Edit agenda')
   await page.getByLabel('Name',{exact:true}).first().fill('Opening')
   await click('Save changes')
@@ -55,7 +55,7 @@ test('clipboard denial offers selectable revised text and clears stale drafts', 
     writeText:async()=>{throw new DOMException('Denied','NotAllowedError')},
   }}))
   const click = (name:string) => button(page,name).click()
-  await page.goto('/')
+  await page.goto('/?demo')
   await click('Compare agendas')
   await page.getByRole('button',{name:/Simulate .10 min/}).click()
   await click('Copy run sheet')
@@ -97,7 +97,7 @@ test('successful copy uses the latest saved assumptions and ignores a late worke
     }}})
   })
   const click = (name:string) => button(page,name).click()
-  await page.goto('/')
+  await page.goto('/?demo')
   await click('Compare agendas')
   await click('Journey settings')
   await page.getByLabel('Minutes to board').fill('20')

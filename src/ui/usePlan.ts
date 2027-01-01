@@ -6,7 +6,7 @@ import { loadSchedule } from './loadSchedule'
 const unavailable = 'Schedule unavailable. Could not verify the January 13 timetable. Reconnect and retry on localhost or HTTPS.'
 const calculationFailed = 'Calculation unavailable. Check that this browser allows workers and retry.'
 
-export function usePlan(input: Input) {
+export function usePlan(input: Input | null) {
   const [data,setData] = useState<Timetable>()
   const [answer,setAnswer] = useState<{input:Input, plan:Plan}>()
   const [error,setError] = useState('')
@@ -33,7 +33,7 @@ export function usePlan(input: Input) {
   },[data])
   useEffect(()=>{
     const instance = worker.current
-    if (!data || !instance || error) return
+    if (!input || !data || !instance || error) return
     const id = ++sequence.current
     const timer = setTimeout(()=>setError(calculationFailed),15000)
     instance.onmessage = ({data:reply})=>{

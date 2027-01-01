@@ -8,7 +8,7 @@ test('the run sheet works on first load with only local resources', async ({ pag
     errors.push(route.request().url())
     return route.abort()
   })
-  await page.goto('/')
+  await page.goto('/?demo')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wednesday project showcase')
   await expect(page.locator('time')).toHaveText('January 13, 2027')
   await expect(page.getByRole('status')).toContainText(/9\/16.*13\/16/)
@@ -47,7 +47,7 @@ test('the run sheet works on first load with only local resources', async ({ pag
 })
 
 test('compare, inspect and preview independently of the booking', async ({ page }, info) => {
-  await page.goto('/')
+  await page.goto('/?demo')
   await page.getByRole('button',{name:'Compare agendas'}).click()
   await expect(page.getByText('Proposed · 13 of 16 destinations')).toBeVisible()
   await page.screenshot({path:info.outputPath('comparison.png'),fullPage:true})
