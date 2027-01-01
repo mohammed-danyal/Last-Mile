@@ -1,42 +1,57 @@
 # Last Mile · Demo and rehearsal
 
-## Judge walkthrough · 2 minutes 30 seconds
+## Prepare two local tabs
 
-Use the [local production build](../README.md#run-the-demo). Reset the example, leave the clock in 12-hour mode and select **List → Needham Heights**. Keep the [journey review](../evidence/journey-review.md) and repository open in separate tabs. Start the recording with the first spoken line below. This is a script, not a completed recording.
+Follow the [build instructions](../README.md#run-the-planner). Open [the blank planner](http://127.0.0.1:4173/) in one tab and [the Wednesday showcase](http://127.0.0.1:4173/?demo) in another. The showcase is also available through **Open example**. Keep it on the original agenda with the 12-hour clock. This guide is a rehearsal script. No recording or hosted demo has been produced.
 
-### 0:00–0:20 · Show the missed departure
+For the first tab, record the blank opening, then fill in this fictional event. You can cut the typing from the video. Stop just before **Plan event**.
 
-“College/University division. Imagine you’re presenting at a campus showcase. Awards end at 9:20. You need ten minutes to reach the platform at Ruggles. Your train to Needham Heights left two minutes ago. Could the organizer change the schedule so you can stay for awards?”
+| Field | Enter |
+| --- | --- |
+| Event, venue and date | Winter recital, Music hall, Saturday January 16, 2027 |
+| Boarding and arrival | Ruggles, 10 minutes to board, arrive by 10:15 PM, 0 extra transfer minutes |
+| Booking | Start at 8 PM. Add Doors for 10 minutes, required and fixed at 8 PM. Add Reception for 30 minutes, optional. Add Recital for 40 minutes, required. |
+| Destinations | Stoughton, Needham Heights and Braintree only |
 
-### 0:20–0:40 · Show the assumptions and select Compare agendas
+## Judge walkthrough · about 2½ minutes
 
-“Last Mile checks a published Boston timetable for Wednesday, January 13, 2027. The deadline is 10:15 PM at the destination station. Nine of sixteen example destinations work. Each gets one vote. These are illustrative journeys, with no student attendance data.”
+### 0:00–0:25 · Start on the blank planner
 
-### 0:40–1:05 · Show both timelines and the gained stations
+“College/University division. Can you stay through the final performance and still catch your train? Last Mile lets organizers test an agenda before booking the evening. OpenAI Codex wrote much of the application, tests and documentation and helped extensively with research, design and verification.”
 
-“The opening and keynote are fixed. Demos come next. That leaves two legal orders. Put ten minutes of awards at 8:40, then keep all thirty minutes of networking. Required activities end at 8:50. The same two-hour booking ends at 9:20. Four more destinations work, bringing us to thirteen. The trade-off is that early departures can miss networking.”
+### 0:25–1:05 · Show the filled form and compare dates
 
-Point out Stoughton, Needham Heights, Braintree and West Roxbury. Providence, Attleboro and Forge Park/495 still miss the deadline.
+“One campus recital, three destination stations. We allow ten minutes to reach Ruggles. On Saturday the recital ends at 9:20. None of these stations meets our 10:15 deadline.”
 
-### 1:05–1:25 · Select Stoughton and simulate +10
+Select **Plan event → Compare agendas**. Point to **0/3 → 1/3**. Select **Needham Heights**.
 
-“Now let the program run ten minutes late. We reach the platform at 9:10. The Stoughton train left at 9:08. The proposed total falls to twelve. There’s also a room conflict if every activity keeps its full length.”
+“Moving the reception after the recital lets people leave at 8:50. Braintree now works. The next Needham Heights train arrives at 10:57. Stoughton has no service on the routes we checked.”
 
-Return to **+0** before the transfer example.
+Use **Edit event & location**, change only the date to Wednesday January 13 and save. Show **0/3 → 3/3**, the 10:02 PM Needham arrival and **Copy run sheet**.
 
-### 1:25–2:00 · Select Braintree and change the transfer allowance
+“Same venue, activities and audience. On Wednesday the revised order works for all three. I can copy the agenda without sharing the destination list.”
 
-“The Orange Line arrives at Downtown Crossing around 9:12. The Red Line leaves at 9:20. That gives 480 seconds. The published platform minimum is 204 seconds, leaving 276. What if someone needs five extra minutes?”
+### 1:05–1:40 · Switch to the optional showcase
 
-Open **Journey settings**, set **Extra transfer min** to **5** and save.
+Select **Compare agendas**, point to both timelines and select **Stoughton**.
 
-“Now we need 504 seconds. That first connection falls short by 24 seconds. The app keeps searching. Another pair arrives at 9:56, still before our deadline.”
+“Here’s a larger example. The opening and keynote are fixed. Move awards ahead of networking and nine reachable stations become thirteen. The room still closes at 9:20. People leaving after awards may miss networking.”
 
-### 2:00–2:30 · Show the evidence, code and AI disclosure
+Select **+10**. “If we run ten minutes late, we reach the platform at 9:10. The Stoughton train left at 9:08. We drop to twelve, and keeping every activity at full length would exceed the booking.”
 
-“A Python importer prepares the MassDOT timetable. A browser worker ranks legal orders by coverage, then resilience to a ten-minute overrun, then the fewest swaps. Twenty schedule checks passed against the source records. This pilot covers one day and selected routes. Organizer testing is still pending. OpenAI Codex wrote much of the application and tests and assisted extensively with research, design, debugging, verification and documentation.”
+### 1:40–2:10 · Inspect the transfer
 
-Show the repository and the [review sheet](../evidence/journey-cases.csv). Show a hosted link only after it exists and works signed out. Adapt the disclosure to identify actual team contributions before recording.
+Restore **+0**. Pick **Braintree**. Open **Journey settings**, set **Extra transfer min** to **5** and save.
+
+“At Downtown Crossing we have 480 seconds between trains. The published minimum is 204 seconds. Add five minutes and we need 504. We miss that connection by 24 seconds. The search finds another pair arriving at 9:56.”
+
+### 2:10–2:30 · Show the evidence and limits
+
+Show the [Wednesday review](../evidence/journey-cases.csv) and [Saturday comparisons](../evidence/saturday-checks.csv).
+
+“A Python importer prepares frozen MassDOT schedules. A browser worker ranks valid agendas by reachable stations. We cover Ruggles, Back Bay and South Station on January 13 and 16, 2027. These simulations cannot predict live disruptions or measure attendance. Organizer and commuter trials are pending.”
+
+Before recording, describe your own contributions and any prior work accurately. Physical phone and screen-reader checks are also pending.
 
 ## Dan’s five-minute teach-back
 

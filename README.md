@@ -2,7 +2,7 @@
 
 **Can commuters stay for awards and still catch their train?** Last Mile helps a campus organizer reorder an event around scheduled departures from Ruggles, Back Bay or South Station in Boston. It preserves the room booking, activity lengths, fixed starts and prerequisites.
 
-In the Wednesday showcase, moving awards ahead of optional networking ends the required program at **8:50 PM**. The room still closes at **9:20 PM**. Someone leaving after awards may miss networking.
+Start with a blank event or open the optional Wednesday showcase. In the showcase, moving awards ahead of optional networking ends the required program at **8:50 PM**. The room still closes at **9:20 PM**. Someone leaving after awards may miss networking.
 
 ## Run the planner
 
@@ -58,7 +58,7 @@ The [journey search](src/domain/journeys.ts) checks eligible platform departures
 - For development, run `npm.cmd run dev` and open [the development server](http://127.0.0.1:5173/). The offline cache is production-only.
 - Optional with Python 3.12, run `python -B -m unittest discover -s tests/python -v`. The full rebuild test skips without the original pinned ZIP. The [source register](research/city-selection.md) documents the snapshot and checksums.
 
-Browser checks use desktop Chrome at 1280 px and 375 px widths. Physical phones and other browsers remain unverified. This guide describes a local build.
+Browser checks use desktop Chrome at 1280 px and 375 px widths. Physical phones, other browsers, screen readers and real user trials remain unverified. This guide describes a local build.
 
 ## Credits and project record
 
@@ -68,7 +68,7 @@ Built with React, TypeScript and Vite. OpenAI Codex authored much of the applica
 
 ## Review the evidence
 
-- [Local acceptance matrix](evidence/release-check.md) and [judge walkthrough](docs/demo.md) cover the verified features and remaining human and publication checks.
+- [Clean-checkout results and acceptance matrix](evidence/release-check.md) and [judge walkthrough](docs/demo.md) include a recital you can reproduce on both dates, the optional showcase and the remaining human and publication checks.
 - [20-case timetable review](evidence/journey-review.md) links the source rows and independent verification command. Rebuilding that evidence requires the pinned ZIP.
 - [Performance and keyboard checks](evidence/browser-review.md) include raw timings and the test environment. After building, stop preview and run `node tools/measure.mjs` with port 4173 free and stable Chrome installed.
 

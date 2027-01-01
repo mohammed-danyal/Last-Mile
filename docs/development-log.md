@@ -167,3 +167,16 @@ The [two-date scenarios](../tests/browser/dates.spec.ts) exercised the actual fo
 In production, both schedules worked offline after loading the blank page once. Saturday train 6519 reached Canton Junction at 00:24 +1, exactly on the deadline. Wednesday train 6041 arrived at 00:25 +1 and missed it. The copied date stayed on the originating service day. A broken cache upgrade for either day left the previous cache usable.
 
 The first full run lost its runner session. Repeated `python -B -m unittest discover -s tests/python -v` and `$env:LAST_MILE_REUSE_DEV='1'; npm.cmd run check`. Both exited 0. Python 7/7 including byte-identical rebuilds, Vitest 43/43, TypeScript and production build passed. Chrome passed 39 workflows in 1.3 minutes. Three production-only checks skipped on dev and passed on preview. Desktop Chrome at 1280 px and 375 px only. No physical phone, screen reader or live service testing. Schedule data provided by MassDOT · MBTA Winter 2027 D. Only the two verified Boston dates and three boarding stations are available. Local milestone only.
+
+## D4 · Clean dynamic planner checkout and handoff
+
+Jan 1, 2027 · Codex verified the exact application revision `ff0abc3af3d1ebdb39112fe8abdb5582b94991c6`. After sandbox DNS and Git shell restrictions, the read-only remote query and isolated clone ran with approved Windows access. `git ls-remote --symref https://github.com/mohammed-danyal/Last-Mile.git HEAD refs/heads/main` returned HEAD → refs/heads/main and the same SHA for both. Ran `git clone --no-local --single-branch --branch main --quiet . $folder` from the matching local repository into a unique Windows Temp directory. This used local Git objects, without a remote download or the working tree’s untracked files. `git rev-parse HEAD` matched. `git status --porcelain` was empty before and after testing. No snapshot ZIP was tracked.
+
+With Node 24.14.1 and npm 11.11.0 in that clone, `npm.cmd ci --offline --no-audit --no-fund` installed 58 packages from cache. `npm.cmd run build` passed TypeScript, Vite and the integrity build. The focused browser command was
+
+```powershell
+$env:LAST_MILE_REUSE_DEV='1'
+npm.cmd run test:browser -- --project=preview-phone-width --grep "blank event through|a custom agenda keeps|stress both agendas|the run sheet works|change venue and boarding"
+```
+
+All five passed in 19.4 s against local production preview, desktop Chrome 159.0.8154.113 at 375 × 812. [Observed results](../evidence/release-check.md) cover blank setup, two dates, three origins, timing edits, comparison, selectable export, reset and the original benchmark. The temporary clone was removed after verification. D3b already exercised offline and damaged assets. D4 did not repeat that suite or benchmark performance. No physical device, screen reader, human usability or live travel checks. Codex updated the [rehearsal script](demo.md), README and evidence only. No recording, push, hosting or submission.
